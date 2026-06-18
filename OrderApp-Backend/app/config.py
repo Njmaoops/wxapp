@@ -8,5 +8,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7 # 7 days
     WECHAT_APP_ID: str = "wx6eae561c1e910497"
     WECHAT_APP_SECRET: str = "8ff4800e78f81ff3d0ffb4e865db2846"
+    MOCK_USER_OPENID: str = "mock_user_001"
+    MOCK_USER_NICKNAME: str = "模拟用户"
 
 settings = Settings()

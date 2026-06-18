@@ -57,35 +57,50 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 
-@router.post("/wx-login", response_model=schemas.ResponseModel)
-def wx_login(req: schemas.WxLoginRequest, db: Session = Depends(get_db)):
-    session_data = exchange_code_for_session(req.code)
-    openid = session_data["openid"]
-    nickname = (req.nickname or "").strip() or "微信用户"
 
-    user = db.query(models.User).filter(models.User.openid == openid).first()
-    if not user:
-        user = models.User(openid=openid, nickname=nickname)
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-    elif nickname and user.nickname != nickname:
-        user.nickname = nickname
-        db.commit()
-        db.refresh(user)
-
+def build_login_data(user: models.User):
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
         data={"sub": str(user.id)}, expires_delta=access_token_expires
     )
 
-    return schemas.ResponseModel(
-        data=schemas.LoginData(
-            token=access_token,
-            userInfo=schemas.UserInfo(
-                userId=user.id,
-                openid=user.openid,
-                nickname=user.nickname
-            )
+    return schemas.LoginData(
+        token=access_token,
+        userInfo=schemas.UserInfo(
+            userId=user.id,
+            openid=user.openid,
+            nickname=user.nickname
         )
     )
+
+
+def get_or_create_mock_user(db: Session):
+    user = db.query(models.User).filter(
+        models.User.openid == settings.MOCK_USER_OPENID
+    ).first()
+
+    if not user:
+        user = models.User(
+            openid=settings.MOCK_USER_OPENID,
+            nickname=settings.MOCK_USER_NICKNAME
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+    return user
+
+
+@router.post("/mock-login", response_model=schemas.ResponseModel)
+def mock_login(db: Session = Depends(get_db)):
+    """开发用模拟登录：始终返回同一个固定账号。"""
+    user = get_or_create_mock_user(db)
+    return schemas.ResponseModel(data=build_login_data(user))
+
+
+@router.post("/wx-login", response_model=schemas.ResponseModel)
+def wx_login(req: schemas.WxLoginRequest, db: Session = Depends(get_db)):
+    """兼容旧客户端；当前同样只返回固定模拟账号。"""
+    _ = req
+    user = get_or_create_mock_user(db)
+    return schemas.ResponseModel(data=build_login_data(user))

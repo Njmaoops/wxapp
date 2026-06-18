@@ -1,6 +1,7 @@
 // 统一API接口配置
 const TOKEN_KEY = 'token';
 const USER_INFO_KEY = 'userInfo';
+const MOCK_USER_OPENID = 'mock_user_001';
 const envInfo = typeof wx !== 'undefined' && typeof wx.getAccountInfoSync === 'function' 
   ? wx.getAccountInfoSync() 
   : null;
@@ -100,44 +101,26 @@ const request = (url, method = 'GET', data = {}, options = {}) => {
   });
 };
 
-function wxLogin(code, nickname = '') {
-  const payload = { code };
-  if (nickname) {
-    payload.nickname = nickname;
-  }
-
-  return request('/user/wx-login', 'POST', payload);
+function mockLogin() {
+  return request('/user/mock-login', 'POST');
 }
 
 function ensureLogin(forceRefresh = false) {
   if (!forceRefresh) {
     const cachedToken = getStoredToken();
-    if (cachedToken) {
+    const cachedUserInfo = getStoredUserInfo();
+    if (cachedToken && cachedUserInfo && cachedUserInfo.openid === MOCK_USER_OPENID) {
       return Promise.resolve({
         token: cachedToken,
-        userInfo: getStoredUserInfo()
+        userInfo: cachedUserInfo
       });
     }
   }
 
-  return new Promise((resolve, reject) => {
-    wx.login({
-      success: async (loginRes) => {
-        if (!loginRes.code) {
-          reject(new Error('未获取到微信登录凭证'));
-          return;
-        }
-
-        try {
-          const loginData = await wxLogin(loginRes.code);
-          setAuthInfo(loginData);
-          resolve(loginData);
-        } catch (err) {
-          reject(err);
-        }
-      },
-      fail: reject
-    });
+  clearAuthInfo();
+  return mockLogin().then((loginData) => {
+    setAuthInfo(loginData);
+    return loginData;
   });
 }
 
@@ -202,7 +185,7 @@ module.exports = {
   createMenuCategory: (categoryData) => authedRequest('/admin/menu/categories', 'POST', categoryData),
   uploadMenuImage: (filePath, productId) => authedUpload('/admin/menu/images', filePath, productId ? { productId } : {}),
   createMenuProduct: (filePath, productData) => authedUpload('/admin/menu/products', filePath, productData),
-  wxLogin,
+  mockLogin,
   ensureLogin,
   getStoredUserInfo,
   getAssetUrl
