@@ -1,6 +1,8 @@
 .category-tabs {
   width: 160rpx;
   height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
   background: #f8f8f8;
 }
 

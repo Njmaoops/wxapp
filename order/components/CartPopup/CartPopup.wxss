@@ -29,8 +29,8 @@
   position: absolute;
   left: 24rpx;
   right: 24rpx;
-  bottom: 28rpx;
-  bottom: calc(28rpx + env(safe-area-inset-bottom));
+  bottom: 8rpx;
+  bottom: calc(8rpx + env(safe-area-inset-bottom));
   max-height: 68vh;
   background-color: #ffffff;
   border-radius: 34rpx;

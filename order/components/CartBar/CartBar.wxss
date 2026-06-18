@@ -8,32 +8,31 @@
 
 .floating-cart {
   position: relative;
-  width: 104rpx;
-  height: 104rpx;
+  width: 116rpx;
+  height: 116rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 5rpx solid #ffffff;
-  box-shadow: 0 12rpx 30rpx rgba(22, 50, 79, 0.28);
+  border: 4rpx solid #ffffff;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12rpx 30rpx rgba(22, 50, 79, 0.20);
 }
 
-.floating-cart.active {
-  background: linear-gradient(135deg, var(--brand-navy), var(--brand-blue));
-}
-
-.floating-cart.empty {
-  background: #9ca3af;
+.floating-cart:active {
+  transform: scale(0.96);
+  background: #f3f7ff;
 }
 
 .cart-icon {
-  font-size: 46rpx;
+  width: 60rpx;
+  height: 60rpx;
 }
 
 .cart-badge {
   position: absolute;
-  top: -8rpx;
-  right: -8rpx;
+  top: -10rpx;
+  right: -10rpx;
   min-width: 32rpx;
   height: 32rpx;
   padding: 0 8rpx;

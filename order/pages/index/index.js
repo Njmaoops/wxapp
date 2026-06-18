@@ -115,6 +115,11 @@ Page({
   },
 
   onUnload() {
+    if (this.productScrollTimer) {
+      clearTimeout(this.productScrollTimer);
+      this.productScrollTimer = null;
+    }
+
     if (this.handleCartChange) {
       Cart.offChange(this.handleCartChange);
     }

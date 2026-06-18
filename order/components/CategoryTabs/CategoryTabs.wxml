@@ -1,13 +1,6 @@
-<scroll-view
-  class="category-tabs"
-  scroll-y
-  scroll-into-view="tab-{{selectedId}}"
-  scroll-with-animation
-  show-scrollbar="{{false}}"
->
+<view class="category-tabs">
   <view class="tabs-inner">
     <view
-      id="tab-{{item.id}}"
       class="tab-item {{selectedId === item.id ? 'active' : ''}}"
       wx:for="{{categories}}"
       wx:key="id"
@@ -18,4 +11,4 @@
       <text class="tab-name">{{item.name}}</text>
     </view>
   </view>
-</scroll-view>
+</view>
