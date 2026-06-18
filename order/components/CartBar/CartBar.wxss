@@ -1,0 +1,49 @@
+:host {
+  position: fixed;
+  right: 28rpx;
+  bottom: calc(28rpx + env(safe-area-inset-bottom));
+  z-index: 900;
+  display: block;
+}
+
+.floating-cart {
+  position: relative;
+  width: 104rpx;
+  height: 104rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 5rpx solid #ffffff;
+  box-shadow: 0 12rpx 30rpx rgba(22, 50, 79, 0.28);
+}
+
+.floating-cart.active {
+  background: linear-gradient(135deg, var(--brand-navy), var(--brand-blue));
+}
+
+.floating-cart.empty {
+  background: #9ca3af;
+}
+
+.cart-icon {
+  font-size: 46rpx;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  border-radius: 18rpx;
+  background: #ff4d4f;
+  color: #fff;
+  font-size: 20rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid #ffffff;
+}

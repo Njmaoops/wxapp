@@ -1,0 +1,171 @@
+<view class="page-shell {{isOverlayVisible ? 'page-shell-modal' : ''}}">
+  <!-- 头部区域 -->
+  <view class="hero-panel">
+    <view class="hero-bg-wrap">
+      <image class="hero-bg" src="{{heroBgImage}}" mode="widthFix" />
+    </view>
+    <view class="hero-content">
+      <image class="hero-avatar" src="{{heroAvatarImage}}" mode="aspectFill" />
+      <view class="hero-info">
+        <text class="hero-title">{{storeName}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="content-shell">
+    <view class="search-section">
+      <view class="search-box">
+        <text class="search-icon">⌕</text>
+        <input
+          class="search-input"
+          placeholder="搜索菜品"
+          value="{{searchKeyword}}"
+          confirm-type="search"
+          bindinput="onSearchInput"
+          bindfocus="onSearchFocus"
+        />
+        <view wx:if="{{searchKeyword}}" class="search-clear" bindtap="clearSearch">×</view>
+      </view>
+
+      <view wx:if="{{showSearchResults}}" class="search-results">
+        <scroll-view wx:if="{{searchResults.length}}" class="search-results-list" scroll-y>
+          <view
+            class="search-result-item"
+            wx:for="{{searchResults}}"
+            wx:key="id"
+            data-product-id="{{item.id}}"
+            bindtap="onSearchResultTap"
+          >
+            <image class="search-result-image" src="{{item.image}}" mode="aspectFill" />
+            <view class="search-result-info">
+              <text class="search-result-name">{{item.name}}</text>
+              <text class="search-result-category">{{item.categoryName}}</text>
+            </view>
+            <text class="search-result-arrow">›</text>
+          </view>
+        </scroll-view>
+        <view wx:else class="search-empty">没有找到相关菜品</view>
+      </view>
+    </view>
+
+    <view class="menu-layout">
+      <CategoryTabs
+        categories="{{categories}}"
+        selectedId="{{selectedCategoryId}}"
+        bind:onChange="onCategoryChange"
+      />
+
+      <view class="product-column">
+        <scroll-view
+          class="product-list"
+          scroll-y="{{!isOverlayVisible}}"
+          scroll-into-view="{{targetProductAnchor}}"
+          scroll-with-animation
+          enable-flex="true"
+          show-scrollbar="{{false}}"
+          bindscroll="onProductListScroll"
+        >
+          <view class="list-container">
+            <view
+              id="category-{{section.id}}"
+              class="menu-category-section"
+              wx:for="{{menuSections}}"
+              wx:key="id"
+              wx:for-item="section"
+            >
+              <view class="category-header">
+                <text class="category-title">{{section.name}}</text>
+              </view>
+
+              <view
+                id="product-{{product.id}}"
+                wx:for="{{section.products}}"
+                wx:key="id"
+                wx:for-item="product"
+              >
+                <ProductCard
+                  item="{{product}}"
+                  quantity="{{cartMap[product.id] || 0}}"
+                  bind:onAdd="onProductAdd"
+                  bind:onCardTap="onProductCardTap"
+                  bind:onDecrease="onProductDecrease"
+                />
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </view>
+
+  <CartBar
+    wx:if="{{!isOverlayVisible}}"
+    totalCount="{{totalCount}}"
+    bind:onCartTap="onCartTap"
+  />
+
+  <view wx:if="{{showSpecSelector && selectedProduct}}" class="spec-sheet-overlay" catchtouchmove="noop">
+    <view class="spec-sheet-mask" bindtap="onSpecClose"></view>
+
+    <view class="spec-sheet" catchtap="noop" catchtouchmove="noop">
+      <view class="sheet-handle"></view>
+
+      <view class="spec-sheet-header">
+        <image class="spec-sheet-image" src="{{selectedProduct.image}}" mode="aspectFill" />
+        <view class="spec-sheet-info">
+          <view class="spec-sheet-tag-list" wx:if="{{selectedProduct.tags && selectedProduct.tags.length > 0}}">
+            <text class="spec-sheet-tag" wx:for="{{selectedProduct.tags}}" wx:key="*this">{{item}}</text>
+          </view>
+          <text class="spec-sheet-name">{{selectedProduct.name}}</text>
+          <text class="spec-sheet-desc">{{selectedProduct.description}}</text>
+          <text class="spec-sheet-price">￥{{selectedProduct.specs[selectedSpecIndex].price}}</text>
+        </view>
+        <view class="spec-sheet-close" bindtap="onSpecClose">×</view>
+      </view>
+
+      <scroll-view class="spec-sheet-body" scroll-y>
+        <view class="spec-sheet-section">
+          <text class="spec-sheet-section-title">选择规格</text>
+          <view class="spec-sheet-options">
+            <view
+              class="spec-sheet-option {{selectedSpecIndex === index ? 'active' : ''}}"
+              wx:for="{{selectedProduct.specs}}"
+              wx:key="index"
+              data-index="{{index}}"
+              bindtap="onSpecSelect"
+            >
+              <text>{{item.name}}</text>
+              <text class="spec-sheet-option-price">￥{{item.price}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="spec-sheet-footer">
+        <view class="spec-sheet-quantity-section">
+          <text class="spec-sheet-quantity-label">数量</text>
+          <view class="spec-sheet-quantity-control">
+            <view class="spec-sheet-qty-btn {{selectedSpecQuantity <= 1 ? 'disabled' : ''}}" bindtap="onSpecQuantityDecrease">-</view>
+            <text class="spec-sheet-qty-num">{{selectedSpecQuantity}}</text>
+            <view class="spec-sheet-qty-btn" bindtap="onSpecQuantityIncrease">+</view>
+          </view>
+        </view>
+
+        <button class="spec-sheet-add-btn" bindtap="onSpecAdd">加入购物袋</button>
+      </view>
+    </view>
+  </view>
+
+  <CartPopup
+    wx:if="{{showCartPopup}}"
+    show="{{showCartPopup}}"
+    items="{{cartItems}}"
+    totalCount="{{totalCount}}"
+    totalPrice="{{totalPrice}}"
+    bind:onClose="onCartPopupClose"
+    bind:onIncrease="onCartItemIncrease"
+    bind:onDecrease="onCartItemDecrease"
+    bind:onClear="onCartClear"
+    bind:onCheckout="onCheckout"
+  />
+</view>

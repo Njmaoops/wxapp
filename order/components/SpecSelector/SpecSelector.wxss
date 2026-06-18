@@ -1,0 +1,241 @@
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  z-index: 400;
+}
+
+.spec-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.spec-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 21, 33, 0.42);
+}
+
+.spec-popup {
+  position: absolute;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 0;
+  max-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  background-color: var(--bg-card);
+  border-radius: 34rpx 34rpx 0 0;
+  overflow: hidden;
+  box-shadow: var(--shadow-popup);
+}
+
+.sheet-handle {
+  width: 76rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(22, 50, 79, 0.14);
+  margin: 16rpx auto 8rpx;
+}
+
+.spec-header {
+  position: relative;
+  display: flex;
+  padding: 18rpx 24rpx 24rpx;
+  border-bottom: 1rpx solid var(--line-soft);
+}
+
+.spec-image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 26rpx;
+  background-color: var(--bg-quiet);
+}
+
+.spec-product-info {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.spec-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.spec-tag {
+  padding: 6rpx 12rpx;
+  border-radius: var(--radius-pill);
+  background: rgba(45, 90, 166, 0.10);
+  color: var(--brand-blue);
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.spec-product-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8rpx;
+}
+
+.spec-product-desc {
+  font-size: 22rpx;
+  color: var(--text-helper);
+  line-height: 1.4;
+  margin-bottom: 14rpx;
+}
+
+.spec-price {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: var(--brand-navy);
+}
+
+.spec-close {
+  position: absolute;
+  top: 18rpx;
+  right: 18rpx;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: var(--text-helper);
+  background: var(--bg-soft);
+  border-radius: 50%;
+}
+
+.spec-body {
+  padding: 24rpx;
+  max-height: 42vh;
+}
+
+.spec-section {
+  margin-bottom: 20rpx;
+}
+
+.spec-section-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 14rpx;
+}
+
+.spec-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.spec-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 166rpx;
+  min-height: 96rpx;
+  padding: 16rpx 18rpx;
+  background-color: var(--bg-soft);
+  border-radius: 24rpx;
+  border: 1rpx solid transparent;
+  transition: var(--transition-fast);
+}
+
+.spec-option.active {
+  background-color: rgba(45, 90, 166, 0.10);
+  border-color: rgba(45, 90, 166, 0.28);
+  color: var(--brand-blue);
+}
+
+.spec-option-price {
+  font-size: 22rpx;
+  margin-top: 6rpx;
+}
+
+.spec-footer {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 24rpx;
+  padding-bottom: 18rpx;
+  padding-bottom: calc(18rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid var(--line-soft);
+  background-color: #ffffff;
+  background-color: var(--bg-card);
+}
+
+.quantity-section {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.quantity-label {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  margin-right: 14rpx;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 10rpx;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+}
+
+.qty-btn {
+  width: 46rpx;
+  height: 46rpx;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: var(--brand-navy);
+  border: 1rpx solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.qty-btn.disabled {
+  color: #c9cfd8;
+}
+
+.qty-num {
+  min-width: 36rpx;
+  text-align: center;
+  margin: 0 12rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.add-cart-btn {
+  min-width: 220rpx;
+  height: 76rpx;
+  padding: 0 26rpx;
+  background: linear-gradient(135deg, var(--brand-navy), var(--brand-blue));
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,233 @@
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  z-index: 420;
+}
+
+.cart-popup-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.cart-popup-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 21, 33, 0.42);
+}
+
+.cart-popup {
+  position: absolute;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 28rpx;
+  bottom: calc(28rpx + env(safe-area-inset-bottom));
+  max-height: 68vh;
+  background-color: #ffffff;
+  border-radius: 34rpx;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-popup);
+  overflow: hidden;
+}
+
+.sheet-handle {
+  width: 76rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(22, 50, 79, 0.14);
+  margin: 16rpx auto 8rpx;
+  flex-shrink: 0;
+}
+
+.cart-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 24rpx 20rpx;
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: baseline;
+}
+
+.cart-popup-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cart-count {
+  font-size: 22rpx;
+  color: var(--text-helper);
+  margin-left: 10rpx;
+}
+
+.cart-clear-btn {
+  padding: 10rpx 18rpx;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  font-size: 22rpx;
+  color: var(--text-secondary);
+}
+
+.cart-popup-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 24rpx;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid var(--line-soft);
+}
+
+.cart-item-image {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 22rpx;
+  background-color: var(--bg-quiet);
+}
+
+.cart-item-info {
+  flex: 1;
+  margin-left: 16rpx;
+  min-width: 0;
+}
+
+.cart-item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6rpx;
+}
+
+.cart-item-spec {
+  font-size: 22rpx;
+  color: var(--text-helper);
+}
+
+.cart-item-right {
+  display: flex;
+  align-items: center;
+}
+
+.cart-item-price {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-right: 18rpx;
+}
+
+.cart-item-quantity {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 10rpx;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+}
+
+.qty-btn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.qty-num {
+  min-width: 34rpx;
+  text-align: center;
+  margin: 0 12rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.qty-btn-secondary {
+  background: #ffffff;
+  border: 1rpx solid var(--line-soft);
+  color: var(--brand-navy);
+}
+
+.qty-btn-primary {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.cart-empty {
+  padding: 36rpx 0 52rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-empty-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cart-empty-text {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-helper);
+}
+
+.cart-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 24rpx 18rpx;
+  padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid var(--line-soft);
+  background: #ffffff;
+}
+
+.cart-total {
+  display: flex;
+  flex-direction: column;
+}
+
+.cart-total-label {
+  font-size: 22rpx;
+  color: var(--text-helper);
+}
+
+.cart-total-price {
+  margin-top: 4rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cart-submit {
+  min-width: 168rpx;
+  height: 72rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--brand-navy), var(--brand-blue));
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 700;
+}

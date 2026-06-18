@@ -1,0 +1,37 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="status-card">
+    <text class="status-text">正在加载用户信息…</text>
+  </view>
+
+  <view wx:elif="{{errorMessage && !userInfo}}" class="status-card">
+    <text class="status-text">{{errorMessage}}</text>
+    <view class="retry-btn" bindtap="loadUserInfo">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="profile-card">
+      <view class="avatar">{{avatarText}}</view>
+      <view class="profile-info">
+        <text class="nickname">{{nickname}}</text>
+        <text class="user-id">用户 ID：{{userIdText}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{errorMessage}}" class="warning-card">
+      <text>{{errorMessage}}</text>
+      <text class="warning-retry" bindtap="loadUserInfo">重试</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">菜品管理</text>
+      <view class="menu-card" bindtap="onAddProductTap">
+        <view class="menu-icon">＋</view>
+        <view class="menu-info">
+          <text class="menu-title">添加菜品</text>
+          <text class="menu-description">上传图片并设置分类、名称和价格</text>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </block>
+</view>

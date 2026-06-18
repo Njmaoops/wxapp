@@ -1,0 +1,80 @@
+page {
+  /* Colors */
+  --brand-blue: #2d5aa6;
+  --brand-copper: #c68a53;
+  --brand-navy: #16324f;
+
+  /* Neutrals */
+  --text-primary: #1f2a37;
+  --text-secondary: #4b5563;
+  --text-helper: #6b7280;
+  --text-light: #ffffff;
+
+  /* Backgrounds */
+  --bg-page: #f8f8f8;
+  --bg-surface: #ffffff;
+  --bg-soft: #f9fafb;
+  --bg-quiet: #f3f4f6;
+
+  /* Lines & Borders */
+  --line-soft: #e5e7eb;
+  --line-hard: #d1d5db;
+
+  /* Semantic */
+  --danger: #dc2626;
+  --warning: #eab308;
+  --success: #059669;
+
+  /* Shadows */
+  --shadow-soft: 0 4rpx 12rpx rgba(31, 42, 55, 0.04);
+  --shadow-card: 0 12rpx 24rpx rgba(31, 42, 55, 0.06);
+  --shadow-popup: 0 -8rpx 32rpx rgba(31, 42, 55, 0.12);
+
+  /* Radius */
+  --radius-sm: 8rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 24rpx;
+  --radius-xl: 32rpx;
+  --radius-pill: 999rpx;
+
+  /* Layout */
+  --cartbar-height: 140rpx;
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 28rpx;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+scroll-view,
+text,
+image {
+  box-sizing: border-box;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 14rpx;
+  border-radius: var(--radius-pill);
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 0.4rpx;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,48 @@
+<view class="cart-popup-overlay {{show ? 'show' : ''}}" catchtouchmove="noop">
+  <view class="cart-popup-mask" bindtap="onClose"></view>
+
+  <view class="cart-popup {{show ? 'show' : ''}}" catchtap="noop" catchtouchmove="noop">
+    <view class="sheet-handle"></view>
+
+    <view class="cart-popup-header">
+      <view class="header-left">
+        <text class="cart-popup-title">购物袋</text>
+        <text class="cart-count">共 {{totalCount}} 件</text>
+      </view>
+      <view wx:if="{{items.length > 0}}" class="cart-clear-btn" bindtap="onClear">
+        <text>清空</text>
+      </view>
+    </view>
+
+    <scroll-view class="cart-popup-body" scroll-y>
+      <view class="cart-item" wx:for="{{items}}" wx:key="key">
+        <image class="cart-item-image" src="{{item.image}}" mode="aspectFill" />
+        <view class="cart-item-info">
+          <text class="cart-item-name">{{item.name}}</text>
+          <text class="cart-item-spec">{{item.specName}}</text>
+        </view>
+        <view class="cart-item-right">
+          <text class="cart-item-price">￥{{item.unitPrice}}</text>
+          <view class="cart-item-quantity">
+            <text class="qty-btn qty-btn-secondary" data-key="{{item.key}}" bindtap="onDecrease">-</text>
+            <text class="qty-num">{{item.quantity}}</text>
+            <text class="qty-btn qty-btn-primary" data-key="{{item.key}}" bindtap="onIncrease">+</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="cart-empty" wx:if="{{items.length === 0}}">
+        <text class="cart-empty-title">购物袋还是空的</text>
+        <text class="cart-empty-text">先去挑几道喜欢的菜吧。</text>
+      </view>
+    </scroll-view>
+
+    <view class="cart-popup-footer" wx:if="{{items.length > 0}}">
+      <view class="cart-total">
+        <text class="cart-total-label">合计</text>
+        <text class="cart-total-price">￥{{totalPrice}}</text>
+      </view>
+      <view class="cart-submit" bindtap="onCheckout">下单</view>
+    </view>
+  </view>
+</view>

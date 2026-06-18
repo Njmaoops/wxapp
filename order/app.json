@@ -1,0 +1,33 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/orders/list/index",
+    "pages/profile/index",
+    "pages/orders/detail/index",
+    "pages/admin/product-create/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "点单",
+    "navigationStyle": "custom"
+  },
+  "tabBar": {
+    "color": "#6b7280",
+    "selectedColor": "#2d5aa6",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "主页"
+      },
+      {
+        "pagePath": "pages/orders/list/index",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "个人信息"
+      }
+    ]
+  }
+}

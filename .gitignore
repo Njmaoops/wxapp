@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# Editors and local workspace settings
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime data and logs
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+
+# WeChat DevTools local/private settings
+project.private.config.json
+**/project.private.config.json
+
+# JavaScript dependencies and build output
+node_modules/
+dist/
+build/

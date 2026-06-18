@@ -1,0 +1,126 @@
+@import "../../../styles/variables.wxss";
+
+.page {
+  min-height: 100vh;
+  padding: 28rpx 24rpx 40rpx;
+  background: var(--bg-page);
+}
+
+.page-header {
+  margin-bottom: 24rpx;
+}
+
+.page-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.page-subtitle {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--text-helper);
+}
+
+.page-status {
+  margin-top: 120rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.status-text {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+}
+
+.retry-btn {
+  min-width: 180rpx;
+  height: 72rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-pill);
+  background: var(--brand-blue);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.order-card {
+  padding: 24rpx;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.order-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.order-no {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.order-time {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-helper);
+}
+
+.order-status {
+  flex-shrink: 0;
+  padding: 10rpx 18rpx;
+  border-radius: var(--radius-pill);
+  background: rgba(45, 90, 166, 0.1);
+  color: var(--brand-blue);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.order-body {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--line-soft);
+}
+
+.order-summary {
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.order-card-footer {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.order-total {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.order-link {
+  font-size: 24rpx;
+  color: var(--brand-blue);
+}

@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "CategoryTabs": "/components/CategoryTabs/CategoryTabs",
+    "ProductCard": "/components/ProductCard/ProductCard",
+    "CartBar": "/components/CartBar/CartBar",
+    "CartPopup": "/components/CartPopup/CartPopup"
+  }
+}

@@ -1,0 +1,164 @@
+@import "../../styles/variables.wxss";
+
+.page {
+  min-height: 100vh;
+  padding: 28rpx 24rpx 48rpx;
+  background: var(--bg-page);
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  padding: 34rpx 30rpx;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--brand-navy), var(--brand-blue));
+  box-shadow: 0 16rpx 34rpx rgba(22, 50, 79, 0.2);
+}
+
+.avatar {
+  width: 112rpx;
+  height: 112rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 46rpx;
+  font-weight: 700;
+}
+
+.profile-info {
+  min-width: 0;
+  margin-left: 24rpx;
+}
+
+.nickname,
+.user-id {
+  display: block;
+}
+
+.nickname {
+  color: #ffffff;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.user-id {
+  margin-top: 10rpx;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 24rpx;
+}
+
+.warning-card {
+  margin-top: 18rpx;
+  padding: 18rpx 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius-md);
+  background: #fff7ed;
+  color: #9a5417;
+  font-size: 23rpx;
+}
+
+.warning-retry {
+  color: var(--brand-blue);
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 34rpx;
+}
+
+.section-title {
+  display: block;
+  margin: 0 8rpx 16rpx;
+  color: var(--text-secondary);
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.menu-card {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 26rpx;
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+}
+
+.menu-icon {
+  width: 76rpx;
+  height: 76rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22rpx;
+  background: rgba(45, 90, 166, 0.1);
+  color: var(--brand-blue);
+  font-size: 42rpx;
+  font-weight: 500;
+}
+
+.menu-info {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+}
+
+.menu-title,
+.menu-description {
+  display: block;
+}
+
+.menu-title {
+  color: var(--text-primary);
+  font-size: 29rpx;
+  font-weight: 700;
+}
+
+.menu-description {
+  margin-top: 7rpx;
+  color: var(--text-helper);
+  font-size: 22rpx;
+}
+
+.menu-arrow {
+  margin-left: 16rpx;
+  color: #a4aab3;
+  font-size: 44rpx;
+}
+
+.status-card {
+  min-height: 340rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22rpx;
+  border-radius: var(--radius-xl);
+  background: #ffffff;
+}
+
+.status-text {
+  color: var(--text-secondary);
+  font-size: 27rpx;
+}
+
+.retry-btn {
+  min-width: 180rpx;
+  height: 68rpx;
+  padding: 0 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--brand-blue);
+  color: #ffffff;
+  font-size: 25rpx;
+  font-weight: 600;
+}

@@ -1,0 +1,90 @@
+<view class="page">
+  <view class="form-card">
+    <view class="field">
+      <text class="label">菜品图片</text>
+      <view class="image-picker" bindtap="chooseImage">
+        <image wx:if="{{imagePath}}" class="preview" src="{{imagePath}}" mode="aspectFill" />
+        <view wx:else class="image-placeholder">
+          <text class="image-plus">＋</text>
+          <text>选择图片</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">菜品名称</text>
+      <input
+        class="input"
+        placeholder="请输入菜品名称"
+        maxlength="100"
+        value="{{name}}"
+        data-field="name"
+        bindinput="onInput"
+      />
+    </view>
+
+    <view class="field">
+      <text class="label">所属分类</text>
+      <picker
+        mode="selector"
+        range="{{categories}}"
+        range-key="name"
+        value="{{categoryIndex}}"
+        bindchange="onCategoryChange"
+      >
+        <view class="picker-value">
+          {{categories.length ? categories[categoryIndex].name : '正在加载分类…'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="label">价格</text>
+      <view class="price-input">
+        <text class="currency">￥</text>
+        <input
+          class="input input-price"
+          type="digit"
+          placeholder="0.00"
+          value="{{price}}"
+          data-field="price"
+          bindinput="onInput"
+        />
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">菜品描述</text>
+      <textarea
+        class="textarea"
+        placeholder="可选，例如：微辣、现炒"
+        maxlength="200"
+        value="{{description}}"
+        data-field="description"
+        bindinput="onInput"
+      />
+    </view>
+
+    <view class="field">
+      <text class="label">月售文案</text>
+      <input
+        class="input"
+        placeholder="可选，例如：月售 20"
+        maxlength="50"
+        value="{{monthlySales}}"
+        data-field="monthlySales"
+        bindinput="onInput"
+      />
+    </view>
+  </view>
+
+  <button
+    class="submit-btn"
+    loading="{{isSubmitting}}"
+    disabled="{{isSubmitting}}"
+    bindtap="submit"
+  >
+    {{isSubmitting ? '正在添加…' : '添加菜品'}}
+  </button>
+</view>

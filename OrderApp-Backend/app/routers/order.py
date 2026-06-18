@@ -1,0 +1,142 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from datetime import datetime
+import time
+import json
+
+from .. import schemas, models
+from ..dependencies import get_db, get_current_user
+
+router = APIRouter(prefix="/order", tags=["Order"])
+
+
+def build_order_item_schema(order_item: models.OrderItem):
+    return schemas.OrderItemSchema(
+        productId=order_item.product_id,
+        productName=order_item.product_name,
+        specName=order_item.spec_name,
+        properties=json.loads(order_item.properties) if order_item.properties else [],
+        price=order_item.price,
+        quantity=order_item.quantity
+    )
+
+
+def build_order_schema(order: models.Order):
+    return schemas.OrderDetailSchema(
+        orderId=order.id,
+        orderNo=order.order_no,
+        totalAmount=order.total_amount,
+        status=order.status,
+        createdAt=order.created_at.strftime("%Y-%m-%d %H:%M:%S") if order.created_at else "",
+        remark=order.remark or "",
+        items=[build_order_item_schema(item) for item in order.items]
+    )
+
+@router.post("/submit", response_model=schemas.ResponseModel)
+def submit_order(req: schemas.OrderSubmitRequest, db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
+    if not req.items:
+        raise HTTPException(status_code=400, detail="购物车为空，无法下单")
+
+    product_ids = list({item.productId for item in req.items})
+    products = db.query(models.Product).filter(models.Product.id.in_(product_ids)).all()
+    product_map = {product.id: product for product in products}
+
+    missing_product_ids = [product_id for product_id in product_ids if product_id not in product_map]
+    if missing_product_ids:
+        raise HTTPException(status_code=400, detail=f"商品不存在: {missing_product_ids}")
+
+    order_items = []
+    calculated_total = 0.0
+    for item in req.items:
+        if item.quantity <= 0:
+            raise HTTPException(status_code=400, detail=f"商品数量非法: {item.productName}")
+
+        product = product_map[item.productId]
+        spec = next((spec for spec in product.specs if spec.name == item.specName), None)
+        if not spec:
+            raise HTTPException(status_code=400, detail=f"商品规格不存在: {product.name} - {item.specName}")
+
+        expected_unit_price = round(spec.price, 2)
+        submitted_unit_price = round(item.price, 2)
+        if submitted_unit_price != expected_unit_price:
+            raise HTTPException(
+                status_code=400,
+                detail=f"商品价格已变更，请刷新后重试: {product.name}"
+            )
+
+        calculated_total += expected_unit_price * item.quantity
+        order_items.append(
+            models.OrderItem(
+                product_id=product.id,
+                product_name=product.name,
+                spec_name=spec.name,
+                properties=json.dumps(item.properties, ensure_ascii=False),
+                price=expected_unit_price,
+                quantity=item.quantity
+            )
+        )
+
+    calculated_total = round(calculated_total, 2)
+    submitted_total = round(req.totalAmount, 2)
+    if submitted_total != calculated_total:
+        raise HTTPException(status_code=400, detail="订单金额校验失败，请重新下单")
+
+    order_no = f"ORD{datetime.now().strftime('%Y%m%d%H%M%S%f')}{user_id:04d}"
+
+    try:
+        new_order = models.Order(
+            order_no=order_no,
+            user_id=user_id,
+            total_amount=calculated_total,
+            remark=(req.remark or "").strip(),
+            status="completed"
+        )
+        db.add(new_order)
+        db.flush()
+
+        for order_item in order_items:
+            order_item.order_id = new_order.id
+            db.add(order_item)
+
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return schemas.ResponseModel(
+        msg="支付成功",
+        data=schemas.OrderSubmitData(
+            orderId=order_no,
+            status="completed",
+            payParams=schemas.PayParams(
+                timeStamp=str(int(time.time())),
+                nonceStr="mock_nonce_str",
+                package="prepay_id=mock_prepay_id",
+                signType="RSA",
+                paySign="mock_pay_sign"
+            )
+        )
+    )
+
+@router.get("/list", response_model=schemas.ResponseModel)
+def get_order_list(status: str = None, page: int = 1, size: int = 10, db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
+    query = db.query(models.Order).filter(models.Order.user_id == user_id)
+    if status:
+        query = query.filter(models.Order.status == status)
+    
+    orders = query.order_by(models.Order.created_at.desc()).offset((page - 1) * size).limit(size).all()
+
+    return schemas.ResponseModel(data=[build_order_schema(order) for order in orders])
+
+
+@router.get("/detail", response_model=schemas.ResponseModel)
+def get_order_detail(orderNo: str, db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
+    order = (
+        db.query(models.Order)
+        .filter(models.Order.order_no == orderNo, models.Order.user_id == user_id)
+        .first()
+    )
+    if not order:
+        raise HTTPException(status_code=404, detail="订单不存在")
+
+    return schemas.ResponseModel(data=build_order_schema(order))

@@ -1,0 +1,30 @@
+<view class="product-card" bindtap="onCardTap">
+  <image class="product-image" src="{{item.image}}" mode="aspectFill" />
+
+  <view class="product-body">
+    <text class="product-name ellipsis">{{item.name}}</text>
+    
+    <view class="product-meta-row" wx:if="{{item.monthlySales}}">
+      <text class="product-sales">月销 {{item.monthlySales}}</text>
+    </view>
+
+    <view class="product-bottom">
+      <view class="product-price">
+        <text class="price-sign">￥</text>
+        <text class="price-value">{{item.specs[0].price}}</text>
+      </view>
+
+      <view class="product-action">
+        <view wx:if="{{quantity > 0}}" class="quantity-control" catchtap="noop">
+          <view class="quantity-btn quantity-btn-secondary" catchtap="onDecrease">-</view>
+          <text class="quantity-num">{{quantity}}</text>
+          <view class="quantity-btn quantity-btn-primary" catchtap="onAddTap">+</view>
+        </view>
+
+        <view wx:else class="add-btn" catchtap="onAddTap">
+          <view class="add-btn-icon">+</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,53 @@
+<view class="spec-overlay {{show ? 'show' : ''}}" catchtouchmove="noop">
+  <view class="spec-mask" bindtap="onClose"></view>
+
+  <view class="spec-popup {{show ? 'show' : ''}}" catchtap="noop" catchtouchmove="noop">
+    <view class="sheet-handle"></view>
+
+    <view class="spec-header">
+      <image class="spec-image" src="{{product.image}}" mode="aspectFill" />
+      <view class="spec-product-info">
+        <view class="spec-tag-list" wx:if="{{product.tags && product.tags.length > 0}}">
+          <text class="spec-tag" wx:for="{{product.tags}}" wx:key="*this">{{item}}</text>
+        </view>
+        <text class="spec-product-name">{{product.name}}</text>
+        <text class="spec-product-desc">{{product.description}}</text>
+        <text class="spec-price">￥{{product.specs[selectedSpecIndex].price}}</text>
+      </view>
+      <view class="spec-close" bindtap="onClose">×</view>
+    </view>
+
+    <scroll-view class="spec-body" scroll-y>
+      <view class="spec-section">
+        <text class="spec-section-title">选择杯型</text>
+        <view class="spec-options">
+          <view
+            class="spec-option {{selectedSpecIndex === index ? 'active' : ''}}"
+            wx:for="{{product.specs}}"
+            wx:key="index"
+            data-index="{{index}}"
+            bindtap="onSpecSelect"
+          >
+            <text>{{item.name}}</text>
+            <text class="spec-option-price">￥{{item.price}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="spec-footer">
+      <view class="quantity-section">
+        <text class="quantity-label">数量</text>
+        <view class="quantity-control">
+          <view class="qty-btn {{quantity <= 1 ? 'disabled' : ''}}" bindtap="onDecrease">-</view>
+          <text class="qty-num">{{quantity}}</text>
+          <view class="qty-btn" bindtap="onIncrease">+</view>
+        </view>
+      </view>
+
+      <view class="add-cart-btn" bindtap="onAddToCart">
+        <text>加入购物袋</text>
+      </view>
+    </view>
+  </view>
+</view>
