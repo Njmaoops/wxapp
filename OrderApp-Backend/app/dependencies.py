@@ -36,3 +36,12 @@ def get_authenticated_user(
         raise HTTPException(status_code=401, detail="User not found")
 
     return user
+
+
+def get_admin_user(
+    current_user: models.User = Depends(get_authenticated_user)
+):
+    if current_user.id != settings.ADMIN_USER_ID:
+        raise HTTPException(status_code=403, detail="仅管理员可执行此操作")
+
+    return current_user

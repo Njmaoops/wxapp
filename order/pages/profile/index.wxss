@@ -90,6 +90,10 @@
   box-shadow: var(--shadow-card);
 }
 
+.menu-card-spaced {
+  margin-top: 18rpx;
+}
+
 .menu-icon {
   width: 76rpx;
   height: 76rpx;

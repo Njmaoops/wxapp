@@ -46,12 +46,6 @@ function goToOrderDetail(orderNo) {
   });
 }
 
-function goToOrderList() {
-  wx.switchTab({
-    url: '/pages/orders/list/index'
-  });
-}
-
 Page({
   data: {
     categories: CATEGORIES,
@@ -419,20 +413,10 @@ Page({
       const orderResult = await api.submitOrder(orderPayload);
       Cart.clear();
       this.closeOverlays();
-      wx.showModal({
-        title: '支付成功',
-        content: '订单已完成支付，是否查看全部订单？',
-        confirmText: '全部订单',
-        cancelText: '详情',
-        success: (res) => {
-          if (res.confirm) {
-            goToOrderList();
-            return;
-          }
-
-          goToOrderDetail(orderResult.orderId);
-        }
-      });
+      wx.hideLoading();
+      this.setData({ isSubmittingOrder: false });
+      goToOrderDetail(orderResult.orderNo || orderResult.orderId);
+      return;
     } catch (err) {
       wx.showToast({
         title: getErrorMessage(err),

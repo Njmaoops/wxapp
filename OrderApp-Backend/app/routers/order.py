@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime
 import time
 import json
 
 from .. import schemas, models
+from ..config import settings
 from ..dependencies import get_db, get_current_user
+from ..notifications import deliver_reserved_subscription, reserve_subscription
 
 router = APIRouter(prefix="/order", tags=["Order"])
 
@@ -33,7 +35,12 @@ def build_order_schema(order: models.Order):
     )
 
 @router.post("/submit", response_model=schemas.ResponseModel)
-def submit_order(req: schemas.OrderSubmitRequest, db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
+def submit_order(
+    req: schemas.OrderSubmitRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user),
+):
     if not req.items:
         raise HTTPException(status_code=400, detail="购物车为空，无法下单")
 
@@ -99,14 +106,21 @@ def submit_order(req: schemas.OrderSubmitRequest, db: Session = Depends(get_db),
             db.add(order_item)
 
         db.commit()
+        db.refresh(new_order)
     except Exception:
         db.rollback()
         raise
+
+    if user_id != settings.ADMIN_USER_ID:
+        subscription_id = reserve_subscription(db, new_order.id)
+        if subscription_id:
+            background_tasks.add_task(deliver_reserved_subscription, subscription_id)
 
     return schemas.ResponseModel(
         msg="支付成功",
         data=schemas.OrderSubmitData(
             orderId=order_no,
+            orderNo=order_no,
             status="completed",
             payParams=schemas.PayParams(
                 timeStamp=str(int(time.time())),

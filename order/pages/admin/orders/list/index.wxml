@@ -1,0 +1,46 @@
+<view class="page">
+  <view class="page-header">
+    <text class="page-title">全部订单</text>
+    <text class="page-subtitle">管理员查看所有用户的订单</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="page-status">
+    <text class="status-text">订单加载中...</text>
+  </view>
+
+  <view wx:elif="{{errorMessage}}" class="page-status">
+    <text class="status-text">{{errorMessage}}</text>
+    <view class="retry-btn" bindtap="loadOrders">重新加载</view>
+  </view>
+
+  <view wx:elif="{{orders.length === 0}}" class="page-status">
+    <text class="status-text">暂时还没有用户订单。</text>
+    <view class="retry-btn" bindtap="loadOrders">刷新</view>
+  </view>
+
+  <view wx:else class="order-list">
+    <view
+      class="order-card"
+      wx:for="{{orders}}"
+      wx:key="orderNo"
+      data-order-no="{{item.orderNo}}"
+      bindtap="onOrderTap"
+    >
+      <view class="order-card-header">
+        <view>
+          <text class="order-no">{{item.orderNo}}</text>
+          <text class="order-time">{{item.createdAt}}</text>
+          <text class="customer-name">{{item.userNickname}}（ID {{item.userId}}）</text>
+        </view>
+        <text class="order-status">{{item.statusText}}</text>
+      </view>
+      <view class="order-body">
+        <text class="order-summary">{{item.itemSummary}}</text>
+      </view>
+      <view class="order-card-footer">
+        <text class="order-total">实付 ￥{{item.totalAmount}}</text>
+        <text class="order-link">查看详情</text>
+      </view>
+    </view>
+  </view>
+</view>

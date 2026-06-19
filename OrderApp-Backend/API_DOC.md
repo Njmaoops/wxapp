@@ -203,13 +203,18 @@
 
 ---
 
-## 4. 用户模块（模拟登录）
+## 4. 用户模块（微信登录）
 
-### 4.1 固定模拟账号登录
-- **接口路径**: `/user/mock-login`
+### 4.1 微信快捷登录
+- **接口路径**: `/user/wx-login`
 - **请求方式**: `POST`
-- **接口描述**: 开发阶段固定登录数据库中的模拟账号，不调用微信登录服务。
-- **请求参数**: 无
+- **接口描述**: 前端通过 `wx.login()` 获取 code，后端换取 openid 并返回业务 Token。
+- **请求参数**:
+```json
+{
+  "code": "微信登录临时凭证"
+}
+```
 - **返回示例**:
 ```json
 {
@@ -218,8 +223,9 @@
     "token": "eyJhbGciOiJIUzI1NiIsInR5...",
     "userInfo": {
       "userId": 10001,
-      "openid": "mock_user_001",
-      "nickname": "模拟用户"
+      "openid": "微信 openid",
+      "nickname": "微信用户 #1",
+      "isAdmin": true
     }
   }
 }

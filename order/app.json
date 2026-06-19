@@ -4,7 +4,9 @@
     "pages/orders/list/index",
     "pages/profile/index",
     "pages/orders/detail/index",
-    "pages/admin/product-create/index"
+    "pages/admin/product-create/index",
+    "pages/admin/orders/list/index",
+    "pages/admin/orders/detail/index"
   ],
   "window": {
     "navigationBarTitleText": "点单",

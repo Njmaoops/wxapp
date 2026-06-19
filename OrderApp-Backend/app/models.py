@@ -65,6 +65,7 @@ class User(Base):
     nickname = Column(String(50))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+
 class Order(Base):
     __tablename__ = "orders"
     id = Column(Integer, primary_key=True, index=True)
@@ -89,3 +90,16 @@ class OrderItem(Base):
     quantity = Column(Integer)
 
     order = relationship("Order", back_populates="items")
+
+
+class NotificationSubscription(Base):
+    __tablename__ = "notification_subscriptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    admin_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    status = Column(String(20), nullable=False, default="available", index=True)
+    order_id = Column(Integer, ForeignKey("orders.id"), nullable=True, index=True)
+    failure_reason = Column(String(500))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    sent_at = Column(DateTime(timezone=True))

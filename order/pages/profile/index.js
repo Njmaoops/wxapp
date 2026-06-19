@@ -13,7 +13,8 @@ function buildProfile(userInfo) {
     userInfo: safeUserInfo,
     nickname,
     avatarText: nickname.trim().slice(0, 1) || '我',
-    userIdText: safeUserInfo.userId ? String(safeUserInfo.userId) : '--'
+    userIdText: safeUserInfo.userId ? String(safeUserInfo.userId) : '--',
+    isAdmin: !!safeUserInfo.isAdmin
   };
 }
 
@@ -23,6 +24,10 @@ Page({
     nickname: '微信用户',
     avatarText: '我',
     userIdText: '--',
+    isAdmin: false,
+    notificationConfigured: false,
+    notificationTemplateId: '',
+    notificationAvailableCount: 0,
     loading: true,
     errorMessage: ''
   },
@@ -55,6 +60,9 @@ Page({
         loading: false,
         errorMessage: ''
       }));
+      if (userInfo.isAdmin) {
+        await this.loadNotificationConfig();
+      }
     } catch (err) {
       this.setData({
         loading: false,
@@ -67,5 +75,64 @@ Page({
     wx.navigateTo({
       url: '/pages/admin/product-create/index'
     });
+  },
+
+  onAdminOrdersTap() {
+    wx.navigateTo({
+      url: '/pages/admin/orders/list/index'
+    });
+  },
+
+  async loadNotificationConfig() {
+    try {
+      const config = await api.getNotificationConfig();
+      this.setData({
+        notificationConfigured: !!(config && config.configured),
+        notificationTemplateId: (config && config.templateId) || '',
+        notificationAvailableCount: (config && config.availableCount) || 0
+      });
+    } catch (err) {
+      console.warn('Notification config load failed', err);
+    }
+  },
+
+  async onEnableNotificationTap() {
+    if (!this.data.notificationConfigured || !this.data.notificationTemplateId) {
+      wx.showModal({
+        title: '暂未配置',
+        content: '请先在微信公众平台添加“新订单通知”订阅消息模板，并在后端配置模板 ID 和字段。',
+        showCancel: false
+      });
+      return;
+    }
+
+    try {
+      const result = await new Promise((resolve, reject) => {
+        wx.requestSubscribeMessage({
+          tmplIds: [this.data.notificationTemplateId],
+          success: resolve,
+          fail: reject
+        });
+      });
+      if (result[this.data.notificationTemplateId] !== 'accept') {
+        wx.showToast({
+          title: '未授权订单提醒',
+          icon: 'none'
+        });
+        return;
+      }
+
+      await api.createNotificationSubscription();
+      await this.loadNotificationConfig();
+      wx.showToast({
+        title: '已开启一次提醒',
+        icon: 'success'
+      });
+    } catch (err) {
+      wx.showToast({
+        title: getErrorMessage(err),
+        icon: 'none'
+      });
+    }
   }
 });

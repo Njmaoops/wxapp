@@ -22,7 +22,31 @@
       <text class="warning-retry" bindtap="loadUserInfo">重试</text>
     </view>
 
-    <view class="section">
+    <view wx:if="{{isAdmin}}" class="section">
+      <text class="section-title">订单管理</text>
+      <view class="menu-card" bindtap="onAdminOrdersTap">
+        <view class="menu-icon">单</view>
+        <view class="menu-info">
+          <text class="menu-title">全部订单</text>
+          <text class="menu-description">查看所有用户的下单记录和详情</text>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-card menu-card-spaced" bindtap="onEnableNotificationTap">
+        <view class="menu-icon">铃</view>
+        <view class="menu-info">
+          <text class="menu-title">开启订单提醒</text>
+          <text class="menu-description" wx:if="{{notificationConfigured}}">
+            当前可用 {{notificationAvailableCount}} 次，点击增加一次
+          </text>
+          <text class="menu-description" wx:else>订阅消息模板尚未配置</text>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+
+    <view wx:if="{{isAdmin}}" class="section">
       <text class="section-title">菜品管理</text>
       <view class="menu-card" bindtap="onAddProductTap">
         <view class="menu-icon">＋</view>

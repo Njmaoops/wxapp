@@ -1,7 +1,7 @@
 // 统一API接口配置
 const TOKEN_KEY = 'token';
 const USER_INFO_KEY = 'userInfo';
-const MOCK_USER_OPENID = 'mock_user_001';
+const LEGACY_MOCK_USER_OPENID = 'mock_user_001';
 const envInfo = typeof wx !== 'undefined' && typeof wx.getAccountInfoSync === 'function' 
   ? wx.getAccountInfoSync() 
   : null;
@@ -101,15 +101,21 @@ const request = (url, method = 'GET', data = {}, options = {}) => {
   });
 };
 
-function mockLogin() {
-  return request('/user/mock-login', 'POST');
+function wxLogin(code) {
+  return request('/user/wx-login', 'POST', { code });
 }
 
 function ensureLogin(forceRefresh = false) {
   if (!forceRefresh) {
     const cachedToken = getStoredToken();
     const cachedUserInfo = getStoredUserInfo();
-    if (cachedToken && cachedUserInfo && cachedUserInfo.openid === MOCK_USER_OPENID) {
+    if (cachedUserInfo && cachedUserInfo.openid === LEGACY_MOCK_USER_OPENID) {
+      clearAuthInfo();
+    } else if (
+      cachedToken &&
+      cachedUserInfo &&
+      typeof cachedUserInfo.isAdmin === 'boolean'
+    ) {
       return Promise.resolve({
         token: cachedToken,
         userInfo: cachedUserInfo
@@ -118,9 +124,24 @@ function ensureLogin(forceRefresh = false) {
   }
 
   clearAuthInfo();
-  return mockLogin().then((loginData) => {
-    setAuthInfo(loginData);
-    return loginData;
+  return new Promise((resolve, reject) => {
+    wx.login({
+      success: async (loginRes) => {
+        if (!loginRes.code) {
+          reject(new Error('未获取到微信登录凭证'));
+          return;
+        }
+
+        try {
+          const loginData = await wxLogin(loginRes.code);
+          setAuthInfo(loginData);
+          resolve(loginData);
+        } catch (err) {
+          reject(err);
+        }
+      },
+      fail: reject
+    });
   });
 }
 
@@ -182,10 +203,18 @@ module.exports = {
   getOrderList: (params = {}) => authedRequest('/order/list', 'GET', params),
   getOrderDetail: (orderNo) => authedRequest('/order/detail', 'GET', { orderNo }),
   submitOrder: (orderData) => authedRequest('/order/submit', 'POST', orderData),
+  getAdminOrderList: (params = {}) => authedRequest('/admin/orders', 'GET', params),
+  getAdminOrderDetail: (orderNo) => authedRequest('/admin/orders/detail', 'GET', { orderNo }),
+  getNotificationConfig: () => authedRequest('/admin/notifications/config'),
+  createNotificationSubscription: () => authedRequest(
+    '/admin/notifications/subscriptions',
+    'POST',
+    { accepted: true }
+  ),
   createMenuCategory: (categoryData) => authedRequest('/admin/menu/categories', 'POST', categoryData),
   uploadMenuImage: (filePath, productId) => authedUpload('/admin/menu/images', filePath, productId ? { productId } : {}),
   createMenuProduct: (filePath, productData) => authedUpload('/admin/menu/products', filePath, productData),
-  mockLogin,
+  wxLogin,
   ensureLogin,
   getStoredUserInfo,
   getAssetUrl

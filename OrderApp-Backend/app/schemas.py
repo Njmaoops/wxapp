@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import List, Optional, Any
 
 # ============ Response Wrapper ============
@@ -16,6 +16,7 @@ class UserInfo(BaseModel):
     userId: int
     openid: str
     nickname: str
+    isAdmin: bool = False
 
 class LoginData(BaseModel):
     token: str
@@ -30,34 +31,32 @@ class StoreInfo(BaseModel):
 
 # ============ Menu ============
 class CategorySchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     name: str
 
-    class Config:
-        orm_mode = True
-
 class SpecSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     name: str
     price: float
-
-    class Config:
-        orm_mode = True
 
 class PropertyOptionSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     name: str
     price: float
 
-    class Config:
-        orm_mode = True
-
 class PropertyGroupSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     name: str
     options: List[PropertyOptionSchema]
 
-    class Config:
-        orm_mode = True
-
 class ProductSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     categoryId: str
     name: str
@@ -66,9 +65,6 @@ class ProductSchema(BaseModel):
     monthlySales: Optional[str] = None
     specs: List[SpecSchema] = []
     propertyGroups: List[PropertyGroupSchema] = []
-
-    class Config:
-        orm_mode = True
 
 class MenuData(BaseModel):
     categories: List[CategorySchema]
@@ -102,6 +98,7 @@ class PayParams(BaseModel):
 
 class OrderSubmitData(BaseModel):
     orderId: str
+    orderNo: str
     status: str
     payParams: PayParams
 
@@ -124,3 +121,12 @@ class OrderListSchema(BaseModel):
 
 class OrderDetailSchema(OrderListSchema):
     pass
+
+
+class AdminOrderSchema(OrderDetailSchema):
+    userId: int
+    userNickname: str
+
+
+class NotificationSubscriptionCreate(BaseModel):
+    accepted: bool

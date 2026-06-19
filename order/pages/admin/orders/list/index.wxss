@@ -1,0 +1,8 @@
+@import "../../../orders/list/index.wxss";
+
+.customer-name {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: var(--brand-blue);
+}
