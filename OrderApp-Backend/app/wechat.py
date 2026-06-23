@@ -55,7 +55,6 @@ def is_order_notification_configured():
         settings.WECHAT_ORDER_TEMPLATE_ID,
         settings.WECHAT_ORDER_NO_FIELD,
         settings.WECHAT_ORDER_USER_FIELD,
-        settings.WECHAT_ORDER_AMOUNT_FIELD,
         settings.WECHAT_ORDER_TIME_FIELD,
     )
     return all((value or "").strip() for value in required)
@@ -80,20 +79,31 @@ def send_order_notification(openid: str, order, user):
         raise RuntimeError("订阅消息模板未配置")
 
     access_token = get_access_token()
+    contact_name = (user.nickname or "").strip()
+    if (
+        not contact_name
+        or contact_name.startswith("微信用户 #")
+        or contact_name.startswith("微信用户#")
+    ):
+        contact_name = "微信用户"
+
+    data = {
+        settings.WECHAT_ORDER_NO_FIELD: {"value": order.order_no},
+        settings.WECHAT_ORDER_USER_FIELD: {"value": contact_name},
+        settings.WECHAT_ORDER_TIME_FIELD: {
+            "value": (order.created_at or datetime.now()).strftime("%Y-%m-%d %H:%M")
+        },
+    }
+    if (settings.WECHAT_ORDER_AMOUNT_FIELD or "").strip():
+        data[settings.WECHAT_ORDER_AMOUNT_FIELD] = {"value": f"{order.total_amount:.2f}元"}
+
     payload = {
         "touser": openid,
         "template_id": settings.WECHAT_ORDER_TEMPLATE_ID,
         "page": f"pages/admin/orders/detail/index?orderNo={order.order_no}",
         "miniprogram_state": settings.WECHAT_MINIPROGRAM_STATE,
         "lang": "zh_CN",
-        "data": {
-            settings.WECHAT_ORDER_NO_FIELD: {"value": order.order_no},
-            settings.WECHAT_ORDER_USER_FIELD: {"value": user.nickname or f"微信用户 #{user.id}"},
-            settings.WECHAT_ORDER_AMOUNT_FIELD: {"value": f"{order.total_amount:.2f}元"},
-            settings.WECHAT_ORDER_TIME_FIELD: {
-                "value": (order.created_at or datetime.now()).strftime("%Y-%m-%d %H:%M")
-            },
-        },
+        "data": data,
     }
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = Request(

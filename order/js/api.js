@@ -68,6 +68,15 @@ function setAuthInfo(loginData) {
   }
 }
 
+function setStoredUserInfo(userInfo) {
+  if (!userInfo) return;
+  try {
+    wx.setStorageSync(USER_INFO_KEY, userInfo);
+  } catch (e) {
+    // Keep the updated profile in page memory if storage is unavailable.
+  }
+}
+
 function clearAuthInfo() {
   try {
     wx.removeStorageSync(TOKEN_KEY);
@@ -214,6 +223,11 @@ module.exports = {
   createMenuCategory: (categoryData) => authedRequest('/admin/menu/categories', 'POST', categoryData),
   uploadMenuImage: (filePath, productId) => authedUpload('/admin/menu/images', filePath, productId ? { productId } : {}),
   createMenuProduct: (filePath, productData) => authedUpload('/admin/menu/products', filePath, productData),
+  updateNickname: async (nickname) => {
+    const userInfo = await authedRequest('/user/nickname', 'PUT', { nickname });
+    setStoredUserInfo(userInfo);
+    return userInfo;
+  },
   wxLogin,
   ensureLogin,
   getStoredUserInfo,

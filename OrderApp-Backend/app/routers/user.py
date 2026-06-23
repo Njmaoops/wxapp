@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from jose import jwt
 
 from .. import schemas, models
-from ..dependencies import get_db
+from ..dependencies import get_authenticated_user, get_db
 from ..config import settings
 from ..wechat import exchange_code_for_session
 
@@ -21,6 +21,19 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     return encoded_jwt
 
 
+def get_default_nickname(user_id: int):
+    return f"微信用户#{user_id}"
+
+
+def build_user_info(user: models.User):
+    return schemas.UserInfo(
+        userId=user.id,
+        openid=user.openid,
+        nickname=user.nickname or get_default_nickname(user.id),
+        isAdmin=user.id == settings.ADMIN_USER_ID,
+    )
+
+
 def build_login_data(user: models.User):
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
@@ -29,12 +42,7 @@ def build_login_data(user: models.User):
 
     return schemas.LoginData(
         token=access_token,
-        userInfo=schemas.UserInfo(
-            userId=user.id,
-            openid=user.openid,
-            nickname=user.nickname,
-            isAdmin=user.id == settings.ADMIN_USER_ID
-        )
+        userInfo=build_user_info(user),
     )
 
 
@@ -48,8 +56,30 @@ def wx_login(req: schemas.WxLoginRequest, db: Session = Depends(get_db)):
         user = models.User(openid=openid, nickname="微信用户")
         db.add(user)
         db.flush()
-        user.nickname = f"微信用户 #{user.id}"
+        user.nickname = get_default_nickname(user.id)
+        db.commit()
+        db.refresh(user)
+    elif (user.nickname or "").strip() in {"", "微信用户", f"微信用户 #{user.id}"}:
+        user.nickname = get_default_nickname(user.id)
         db.commit()
         db.refresh(user)
 
     return schemas.ResponseModel(data=build_login_data(user))
+
+
+@router.put("/nickname", response_model=schemas.ResponseModel)
+def update_nickname(
+    req: schemas.UserNicknameUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_authenticated_user),
+):
+    nickname = req.nickname.strip()
+    if not nickname:
+        raise HTTPException(status_code=400, detail="昵称不能为空")
+    if len(nickname) > 50:
+        raise HTTPException(status_code=400, detail="昵称不能超过50个字符")
+
+    current_user.nickname = nickname
+    db.commit()
+    db.refresh(current_user)
+    return schemas.ResponseModel(data=build_user_info(current_user))

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from typing import List, Optional, Any
 
 # ============ Response Wrapper ============
@@ -17,6 +17,9 @@ class UserInfo(BaseModel):
     openid: str
     nickname: str
     isAdmin: bool = False
+
+class UserNicknameUpdate(BaseModel):
+    nickname: str = Field(min_length=1, max_length=50)
 
 class LoginData(BaseModel):
     token: str

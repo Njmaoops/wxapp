@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from .. import models, schemas
 from ..config import settings
-from ..dependencies import get_admin_user, get_db
+from ..dependencies import get_admin_user, get_authenticated_user, get_db
 from ..routers.order import build_order_schema
 from ..wechat import is_order_notification_configured
 
@@ -24,7 +24,7 @@ def build_admin_order_schema(order: models.Order, user: models.User):
     return schemas.AdminOrderSchema(
         **order_data,
         userId=user.id,
-        userNickname=user.nickname or f"微信用户 #{user.id}",
+        userNickname=user.nickname or f"微信用户#{user.id}",
     )
 
 
@@ -96,7 +96,7 @@ def upload_menu_image(
     file: UploadFile = File(...),
     productId: int | None = Form(None),
     db: Session = Depends(get_db),
-    _current_user: models.User = Depends(get_admin_user),
+    _current_user: models.User = Depends(get_authenticated_user),
 ):
     image_path = save_menu_image(file)
     product = None
@@ -120,7 +120,7 @@ def upload_menu_image(
 def create_or_update_category(
     req: schemas.AdminCategoryCreate,
     db: Session = Depends(get_db),
-    _current_user: models.User = Depends(get_admin_user),
+    _current_user: models.User = Depends(get_authenticated_user),
 ):
     category = db.query(models.Category).filter(models.Category.id == req.id).first()
     if category:
@@ -156,7 +156,7 @@ def create_product(
     image: str | None = Form(None),
     file: UploadFile | None = File(None),
     db: Session = Depends(get_db),
-    _current_user: models.User = Depends(get_admin_user),
+    _current_user: models.User = Depends(get_authenticated_user),
 ):
     product_name = name.strip()
     if not product_name:

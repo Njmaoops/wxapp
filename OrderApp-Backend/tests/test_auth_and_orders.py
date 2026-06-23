@@ -6,7 +6,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models, notifications, schemas
-from app.dependencies import get_admin_user
+from app.dependencies import get_admin_user, get_authenticated_user
 from app.routers import admin as admin_router
 from app.routers import order as order_router
 from app.routers import user as user_router
@@ -52,9 +52,10 @@ class AuthAndOrderFlowTest(unittest.TestCase):
 
         self.assertEqual(admin_login.data.userInfo.userId, 1)
         self.assertTrue(admin_login.data.userInfo.isAdmin)
-        self.assertEqual(admin_login.data.userInfo.nickname, "微信用户 #1")
+        self.assertEqual(admin_login.data.userInfo.nickname, "微信用户#1")
         self.assertEqual(customer_login.data.userInfo.userId, 2)
         self.assertFalse(customer_login.data.userInfo.isAdmin)
+        self.assertEqual(customer_login.data.userInfo.nickname, "微信用户#2")
 
         admin_user = self.db.get(models.User, 1)
         customer_user = self.db.get(models.User, 2)
@@ -93,7 +94,7 @@ class AuthAndOrderFlowTest(unittest.TestCase):
         )
         self.assertEqual(len(admin_orders.data), 1)
         self.assertEqual(admin_orders.data[0].userId, customer_user.id)
-        self.assertEqual(admin_orders.data[0].userNickname, "微信用户 #2")
+        self.assertEqual(admin_orders.data[0].userNickname, "微信用户#2")
 
         customer_detail = order_router.get_order_detail(
             result.data.orderNo, self.db, customer_user.id
@@ -107,6 +108,38 @@ class AuthAndOrderFlowTest(unittest.TestCase):
             result.data.orderNo, self.db, admin_user
         )
         self.assertEqual(admin_detail.data.userId, customer_user.id)
+
+    def test_user_can_update_persistent_nickname(self):
+        login = self.login("nickname-openid")
+        user = self.db.get(models.User, login.data.userInfo.userId)
+
+        result = user_router.update_nickname(
+            schemas.UserNicknameUpdate(nickname="  小毛大厨  "),
+            self.db,
+            user,
+        )
+
+        self.assertEqual(result.data.nickname, "小毛大厨")
+        self.db.expire_all()
+        self.assertEqual(self.db.get(models.User, user.id).nickname, "小毛大厨")
+        self.assertEqual(self.login("nickname-openid").data.userInfo.nickname, "小毛大厨")
+
+    def test_menu_management_routes_allow_every_authenticated_user(self):
+        menu_paths = {
+            "/admin/menu/images",
+            "/admin/menu/categories",
+            "/admin/menu/products",
+        }
+        routes = {
+            route.path: {dependency.call for dependency in route.dependant.dependencies}
+            for route in admin_router.router.routes
+            if route.path in menu_paths
+        }
+
+        self.assertEqual(set(routes), menu_paths)
+        for dependencies in routes.values():
+            self.assertIn(get_authenticated_user, dependencies)
+            self.assertNotIn(get_admin_user, dependencies)
 
     def test_notification_delivery_marks_sent_and_failed_without_touching_order(self):
         admin = models.User(id=1, openid="admin-openid", nickname="微信用户 #1")

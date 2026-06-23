@@ -77,6 +77,50 @@ Page({
     });
   },
 
+  async onEditNicknameTap() {
+    const currentNickname = this.data.nickname || '';
+    try {
+      const result = await new Promise((resolve, reject) => {
+        wx.showModal({
+          title: '修改昵称',
+          editable: true,
+          placeholderText: '请输入昵称',
+          content: currentNickname,
+          success: resolve,
+          fail: reject
+        });
+      });
+
+      if (!result.confirm) return;
+
+      const nickname = (result.content || '').trim();
+      if (!nickname) {
+        wx.showToast({ title: '昵称不能为空', icon: 'none' });
+        return;
+      }
+      if (nickname.length > 50) {
+        wx.showToast({ title: '昵称不能超过50个字符', icon: 'none' });
+        return;
+      }
+
+      wx.showLoading({ title: '保存中' });
+      const userInfo = await api.updateNickname(nickname);
+      const app = getApp();
+      if (app && app.globalData) {
+        app.globalData.userInfo = userInfo;
+      }
+      this.setData(buildProfile(userInfo));
+      wx.showToast({ title: '昵称已更新', icon: 'success' });
+    } catch (err) {
+      wx.showToast({
+        title: getErrorMessage(err),
+        icon: 'none'
+      });
+    } finally {
+      wx.hideLoading();
+    }
+  },
+
   onAdminOrdersTap() {
     wx.navigateTo({
       url: '/pages/admin/orders/list/index'
