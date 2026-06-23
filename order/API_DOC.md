@@ -100,7 +100,7 @@
 - **Content-Type**: `multipart/form-data`
 - **接口描述**: 上传一张菜单图片；如果带 `productId`，会直接把该图片绑定到对应菜品。
 - **请求参数**:
-  - `file` (File, 必填): 图片文件，支持 jpg、jpeg、png、webp、gif
+  - `file` (File, 必填): 图片文件，支持 jpg、jpeg、png、webp、gif，大小不超过 2MB
   - `productId` (Int, 选填): 要替换图片的菜品 ID
 - **返回示例**:
 ```json
@@ -139,7 +139,7 @@
   - `description` (String, 选填): 菜品描述
   - `monthlySales` (String, 选填): 月售文案
   - `image` (String, 选填): 已有图片路径
-  - `file` (File, 选填): 新上传图片
+  - `file` (File, 选填): 新上传图片，大小不超过 2MB
 
 ---
 
@@ -226,6 +226,7 @@
       "userId": 10001,
       "openid": "微信 openid",
       "nickname": "微信用户#1",
+      "avatar": "/images/avatars/uploads/xxxx.png",
       "isAdmin": true
     }
   }
@@ -245,3 +246,12 @@
 }
 ```
 - **接口描述**: 更新当前用户昵称并持久化保存，后续登录继续返回新昵称。
+
+### 4.3 上传头像
+- **接口路径**: `/user/avatar`
+- **请求方式**: `POST`
+- **Content-Type**: `multipart/form-data`
+- **接口鉴权**: 需要登录
+- **请求参数**:
+  - `file` (File, 必填): 图片文件，支持 jpg、jpeg、png、webp、gif，大小不超过 2MB
+- **接口描述**: 上传当前用户头像并持久化保存，后续登录会在 `userInfo.avatar` 返回图片路径。

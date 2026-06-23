@@ -10,7 +10,10 @@
 
   <block wx:else>
     <view class="profile-card">
-      <view class="avatar">{{avatarText}}</view>
+      <view class="avatar" bindtap="chooseAvatar">
+        <image wx:if="{{avatarUrl}}" class="avatar-image" src="{{avatarUrl}}" mode="aspectFill" />
+        <text wx:else>{{avatarText}}</text>
+      </view>
       <view class="profile-info">
         <view class="nickname-row">
           <text class="nickname">{{nickname}}</text>
@@ -22,6 +25,7 @@
           >✎</view>
         </view>
         <text class="user-id">用户 ID：{{userIdText}}</text>
+        <text class="avatar-tip" bindtap="chooseAvatar">点击更换头像</text>
       </view>
     </view>
 
@@ -61,6 +65,15 @@
         <view class="menu-info">
           <text class="menu-title">添加菜品</text>
           <text class="menu-description">上传图片并设置分类、名称和价格</text>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-card menu-card-spaced" bindtap="onUpdateProductImageTap">
+        <view class="menu-icon">图</view>
+        <view class="menu-info">
+          <text class="menu-title">更新菜品图片</text>
+          <text class="menu-description">为已有菜品重新上传展示图片</text>
         </view>
         <text class="menu-arrow">›</text>
       </view>

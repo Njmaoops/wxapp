@@ -1,4 +1,5 @@
 const api = require('../../../js/api.js');
+const { validateImageFile } = require('../../../js/image-upload.js');
 
 function getErrorMessage(err) {
   if (!err) return '添加失败，请稍后重试';
@@ -57,7 +58,7 @@ Page({
       sizeType: ['compressed'],
       success: (res) => {
         const file = res.tempFiles && res.tempFiles[0];
-        if (file && file.tempFilePath) {
+        if (validateImageFile(file)) {
           this.setData({ imagePath: file.tempFilePath });
         }
       }

@@ -63,6 +63,7 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     openid = Column(String(100), unique=True, index=True)
     nickname = Column(String(50))
+    avatar = Column(String(200))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 

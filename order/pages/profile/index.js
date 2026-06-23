@@ -1,4 +1,5 @@
 const api = require('../../js/api.js');
+const { validateImageFile } = require('../../js/image-upload.js');
 
 function getErrorMessage(err) {
   if (!err) return '用户信息加载失败';
@@ -9,9 +10,11 @@ function getErrorMessage(err) {
 function buildProfile(userInfo) {
   const safeUserInfo = userInfo || {};
   const nickname = safeUserInfo.nickname || '微信用户';
+  const avatarUrl = api.getAssetUrl(safeUserInfo.avatar || '');
   return {
     userInfo: safeUserInfo,
     nickname,
+    avatarUrl,
     avatarText: nickname.trim().slice(0, 1) || '我',
     userIdText: safeUserInfo.userId ? String(safeUserInfo.userId) : '--',
     isAdmin: !!safeUserInfo.isAdmin
@@ -74,6 +77,43 @@ Page({
   onAddProductTap() {
     wx.navigateTo({
       url: '/pages/admin/product-create/index'
+    });
+  },
+
+  onUpdateProductImageTap() {
+    wx.navigateTo({
+      url: '/pages/admin/product-image-update/index'
+    });
+  },
+
+  chooseAvatar() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: async (res) => {
+        const file = res.tempFiles && res.tempFiles[0];
+        if (!validateImageFile(file)) return;
+
+        try {
+          wx.showLoading({ title: '上传中' });
+          const userInfo = await api.uploadAvatar(file.tempFilePath);
+          const app = getApp();
+          if (app && app.globalData) {
+            app.globalData.userInfo = userInfo;
+          }
+          this.setData(buildProfile(userInfo));
+          wx.showToast({ title: '头像已更新', icon: 'success' });
+        } catch (err) {
+          wx.showToast({
+            title: getErrorMessage(err),
+            icon: 'none'
+          });
+        } finally {
+          wx.hideLoading();
+        }
+      }
     });
   },
 

@@ -1,0 +1,69 @@
+<view class="page">
+  <view wx:if="{{isLoading}}" class="status-card">
+    <text>正在加载菜品…</text>
+  </view>
+
+  <block wx:else>
+    <view class="form-card">
+      <view class="field">
+        <text class="label">所属分类</text>
+        <picker
+          mode="selector"
+          range="{{categories}}"
+          range-key="name"
+          value="{{categoryIndex}}"
+          bindchange="onCategoryChange"
+        >
+          <view class="picker-value">
+            {{categories.length ? categories[categoryIndex].name : '暂无分类'}}
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="label">选择菜品</text>
+        <picker
+          mode="selector"
+          range="{{products}}"
+          range-key="name"
+          value="{{productIndex}}"
+          bindchange="onProductChange"
+        >
+          <view class="picker-value">
+            {{products.length ? products[productIndex].name : '当前分类暂无菜品'}}
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="label">当前图片</text>
+        <view class="image-frame">
+          <image wx:if="{{currentImageUrl}}" class="preview" src="{{currentImageUrl}}" mode="aspectFill" />
+          <view wx:else class="image-placeholder">暂无图片</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="label">新图片</text>
+        <view class="image-picker" bindtap="chooseImage">
+          <image wx:if="{{imagePath}}" class="preview" src="{{imagePath}}" mode="aspectFill" />
+          <view wx:else class="image-placeholder">
+            <text class="image-plus">＋</text>
+            <text>选择新图片</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <button
+      class="submit-btn"
+      loading="{{isSubmitting}}"
+      disabled="{{isSubmitting || !selectedProduct}}"
+      bindtap="submit"
+    >
+      {{isSubmitting ? '正在更新…' : '更新菜品图片'}}
+    </button>
+  </block>
+</view>

@@ -1,4 +1,7 @@
+import io
+import tempfile
 import unittest
+from pathlib import Path
 
 from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy import create_engine
@@ -7,9 +10,17 @@ from sqlalchemy.pool import StaticPool
 
 from app import models, notifications, schemas
 from app.dependencies import get_admin_user, get_authenticated_user
+from app.image_uploads import MAX_IMAGE_UPLOAD_BYTES, save_uploaded_image
 from app.routers import admin as admin_router
 from app.routers import order as order_router
 from app.routers import user as user_router
+
+
+class FakeUploadFile:
+    def __init__(self, filename, content_type, content):
+        self.filename = filename
+        self.content_type = content_type
+        self.file = io.BytesIO(content)
 
 
 class AuthAndOrderFlowTest(unittest.TestCase):
@@ -140,6 +151,22 @@ class AuthAndOrderFlowTest(unittest.TestCase):
         for dependencies in routes.values():
             self.assertIn(get_authenticated_user, dependencies)
             self.assertNotIn(get_admin_user, dependencies)
+
+    def test_image_upload_rejects_files_over_size_limit(self):
+        file = FakeUploadFile(
+            "too-large.jpg",
+            "image/jpeg",
+            b"x" * (MAX_IMAGE_UPLOAD_BYTES + 1),
+        )
+
+        with tempfile.TemporaryDirectory() as upload_dir:
+            upload_path = Path(upload_dir)
+            with self.assertRaises(HTTPException) as oversized:
+                save_uploaded_image(file, upload_path, "/images/test")
+
+            self.assertEqual(oversized.exception.status_code, 400)
+            self.assertIn("图片不能超过", oversized.exception.detail)
+            self.assertEqual(list(upload_path.iterdir()), [])
 
     def test_notification_delivery_marks_sent_and_failed_without_touching_order(self):
         admin = models.User(id=1, openid="admin-openid", nickname="微信用户 #1")

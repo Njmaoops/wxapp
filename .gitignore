@@ -4,6 +4,7 @@
 # Editors and local workspace settings
 .idea/
 .vscode/
+.codex/
 
 # Python
 __pycache__/

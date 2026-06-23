@@ -1,5 +1,4 @@
 from pathlib import Path
-from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import func
@@ -8,6 +7,7 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..config import settings
 from ..dependencies import get_admin_user, get_authenticated_user, get_db
+from ..image_uploads import save_uploaded_image
 from ..routers.order import build_order_schema
 from ..wechat import is_order_notification_configured
 
@@ -16,7 +16,6 @@ router = APIRouter(prefix="/admin", tags=["Admin"])
 MENU_IMAGE_DIR = Path(__file__).resolve().parents[2] / "static" / "images" / "menu"
 UPLOAD_DIR = MENU_IMAGE_DIR / "uploads"
 DEFAULT_MENU_IMAGE = "/images/menu/dog-placeholder.png"
-ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
 
 def build_admin_order_schema(order: models.Order, user: models.User):
@@ -48,23 +47,7 @@ def serialize_product(product: models.Product):
 
 
 def save_menu_image(file: UploadFile):
-    suffix = Path(file.filename or "").suffix.lower()
-    if suffix not in ALLOWED_IMAGE_EXTENSIONS:
-        raise HTTPException(status_code=400, detail="只支持 jpg、jpeg、png、webp、gif 图片")
-
-    content_type = (file.content_type or "").lower()
-    if not content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="上传文件必须是图片")
-
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    filename = f"{uuid4().hex}{suffix}"
-    target = UPLOAD_DIR / filename
-
-    with target.open("wb") as out:
-        while chunk := file.file.read(1024 * 1024):
-            out.write(chunk)
-
-    return f"/images/menu/uploads/{filename}"
+    return save_uploaded_image(file, UPLOAD_DIR, "/images/menu/uploads")
 
 
 def get_or_create_category(db: Session, category_id: str, category_name: str | None = None):

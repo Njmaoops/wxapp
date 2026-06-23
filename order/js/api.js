@@ -223,6 +223,11 @@ module.exports = {
   createMenuCategory: (categoryData) => authedRequest('/admin/menu/categories', 'POST', categoryData),
   uploadMenuImage: (filePath, productId) => authedUpload('/admin/menu/images', filePath, productId ? { productId } : {}),
   createMenuProduct: (filePath, productData) => authedUpload('/admin/menu/products', filePath, productData),
+  uploadAvatar: async (filePath) => {
+    const userInfo = await authedUpload('/user/avatar', filePath);
+    setStoredUserInfo(userInfo);
+    return userInfo;
+  },
   updateNickname: async (nickname) => {
     const userInfo = await authedRequest('/user/nickname', 'PUT', { nickname });
     setStoredUserInfo(userInfo);

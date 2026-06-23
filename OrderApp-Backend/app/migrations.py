@@ -11,6 +11,8 @@ def ensure_user_nickname_column(engine):
     with engine.begin() as connection:
         if "nickname" not in columns:
             connection.execute(text("ALTER TABLE users ADD COLUMN nickname VARCHAR(50)"))
+        if "avatar" not in columns:
+            connection.execute(text("ALTER TABLE users ADD COLUMN avatar VARCHAR(200)"))
 
         rows = connection.execute(
             text("SELECT id, nickname FROM users")

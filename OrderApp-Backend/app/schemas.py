@@ -16,6 +16,7 @@ class UserInfo(BaseModel):
     userId: int
     openid: str
     nickname: str
+    avatar: Optional[str] = None
     isAdmin: bool = False
 
 class UserNicknameUpdate(BaseModel):
