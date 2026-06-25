@@ -60,6 +60,18 @@ def is_order_notification_configured():
     return all((value or "").strip() for value in required)
 
 
+def is_order_confirmation_notification_configured():
+    required = (
+        settings.WECHAT_APP_ID,
+        settings.WECHAT_APP_SECRET,
+        settings.WECHAT_CONFIRM_TEMPLATE_ID,
+        settings.WECHAT_CONFIRM_ORDER_NO_FIELD,
+        settings.WECHAT_CONFIRM_STATUS_FIELD,
+        settings.WECHAT_CONFIRM_TIME_FIELD,
+    )
+    return all((value or "").strip() for value in required)
+
+
 def get_access_token():
     params = urlencode({
         "grant_type": "client_credential",
@@ -74,7 +86,7 @@ def get_access_token():
     return payload["access_token"]
 
 
-def send_order_notification(openid: str, order, user):
+def send_order_notification(openid: str, order, user, ingredient_shortages=None):
     if not is_order_notification_configured():
         raise RuntimeError("订阅消息模板未配置")
 
@@ -96,6 +108,11 @@ def send_order_notification(openid: str, order, user):
     }
     if (settings.WECHAT_ORDER_AMOUNT_FIELD or "").strip():
         data[settings.WECHAT_ORDER_AMOUNT_FIELD] = {"value": f"{order.total_amount:.2f}元"}
+    if (settings.WECHAT_ORDER_INGREDIENT_FIELD or "").strip():
+        has_shortages = bool(ingredient_shortages)
+        data[settings.WECHAT_ORDER_INGREDIENT_FIELD] = {
+            "value": "有待采购食材" if has_shortages else "食材充足"
+        }
 
     payload = {
         "touser": openid,
@@ -116,6 +133,44 @@ def send_order_notification(openid: str, order, user):
     if result.get("errcode") != 0:
         raise RuntimeError(
             f"发送微信订阅消息失败: {result.get('errcode')} {result.get('errmsg', '')}".strip()
+        )
+
+    return result
+
+
+def send_order_confirmation_notification(openid: str, order):
+    if not is_order_confirmation_notification_configured():
+        raise RuntimeError("订单确认通知模板未配置")
+
+    access_token = get_access_token()
+    confirmed_at = order.merchant_confirmed_at or datetime.now()
+    data = {
+        settings.WECHAT_CONFIRM_ORDER_NO_FIELD: {"value": order.order_no},
+        settings.WECHAT_CONFIRM_STATUS_FIELD: {"value": "已确认需求"},
+        settings.WECHAT_CONFIRM_TIME_FIELD: {
+            "value": confirmed_at.strftime("%Y-%m-%d %H:%M")
+        },
+    }
+
+    payload = {
+        "touser": openid,
+        "template_id": settings.WECHAT_CONFIRM_TEMPLATE_ID,
+        "page": f"pages/orders/detail/index?orderNo={order.order_no}",
+        "miniprogram_state": settings.WECHAT_MINIPROGRAM_STATE,
+        "lang": "zh_CN",
+        "data": data,
+    }
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    request = Request(
+        f"https://api.weixin.qq.com/cgi-bin/message/subscribe/send?access_token={access_token}",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    result = _read_json(request.full_url, request=request)
+    if result.get("errcode") != 0:
+        raise RuntimeError(
+            f"发送订单确认通知失败: {result.get('errcode')} {result.get('errmsg', '')}".strip()
         )
 
     return result

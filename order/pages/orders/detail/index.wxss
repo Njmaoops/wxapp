@@ -20,6 +20,7 @@
 }
 
 .retry-btn,
+.primary-btn,
 .secondary-btn {
   min-width: 220rpx;
   height: 76rpx;
@@ -35,6 +36,15 @@
 .retry-btn {
   background: var(--brand-blue);
   color: #ffffff;
+}
+
+.primary-btn {
+  background: var(--brand-blue);
+  color: #ffffff;
+}
+
+.primary-btn-disabled {
+  opacity: 0.65;
 }
 
 .detail-wrap {
@@ -170,8 +180,35 @@
   color: var(--text-helper);
 }
 
+.shortage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding: 18rpx 0;
+  border-top: 1rpx solid var(--line-soft);
+}
+
+.shortage-row:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.shortage-pill {
+  flex-shrink: 0;
+  padding: 10rpx 16rpx;
+  border-radius: var(--radius-pill);
+  background: #fff7ed;
+  color: #9a5417;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
 .detail-actions {
   margin-top: 10rpx;
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
 }
 
 .secondary-btn {

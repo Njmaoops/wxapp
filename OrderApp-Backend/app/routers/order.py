@@ -7,7 +7,9 @@ import json
 from .. import schemas, models
 from ..config import settings
 from ..dependencies import get_db, get_current_user
+from ..ingredients import calculate_order_ingredient_shortages
 from ..notifications import deliver_reserved_subscription, reserve_subscription
+from ..wechat import is_order_confirmation_notification_configured
 
 router = APIRouter(prefix="/order", tags=["Order"])
 
@@ -23,7 +25,7 @@ def build_order_item_schema(order_item: models.OrderItem):
     )
 
 
-def build_order_schema(order: models.Order):
+def build_order_schema(order: models.Order, db: Session | None = None):
     return schemas.OrderDetailSchema(
         orderId=order.id,
         orderNo=order.order_no,
@@ -31,7 +33,13 @@ def build_order_schema(order: models.Order):
         status=order.status,
         createdAt=order.created_at.strftime("%Y-%m-%d %H:%M:%S") if order.created_at else "",
         remark=order.remark or "",
-        items=[build_order_item_schema(item) for item in order.items]
+        items=[build_order_item_schema(item) for item in order.items],
+        ingredientShortages=calculate_order_ingredient_shortages(db, order) if db else [],
+        merchantConfirmed=bool(order.merchant_confirmed_at),
+        merchantConfirmedAt=(
+            order.merchant_confirmed_at.strftime("%Y-%m-%d %H:%M:%S")
+            if order.merchant_confirmed_at else ""
+        ),
     )
 
 @router.post("/submit", response_model=schemas.ResponseModel)
@@ -140,7 +148,7 @@ def get_order_list(status: str = None, page: int = 1, size: int = 10, db: Sessio
     
     orders = query.order_by(models.Order.created_at.desc()).offset((page - 1) * size).limit(size).all()
 
-    return schemas.ResponseModel(data=[build_order_schema(order) for order in orders])
+    return schemas.ResponseModel(data=[build_order_schema(order, db) for order in orders])
 
 
 @router.get("/detail", response_model=schemas.ResponseModel)
@@ -153,4 +161,66 @@ def get_order_detail(orderNo: str, db: Session = Depends(get_db), user_id: int =
     if not order:
         raise HTTPException(status_code=404, detail="订单不存在")
 
-    return schemas.ResponseModel(data=build_order_schema(order))
+    return schemas.ResponseModel(data=build_order_schema(order, db))
+
+
+@router.get("/confirmation-notifications/config", response_model=schemas.ResponseModel)
+def get_confirmation_notification_config(
+    _user_id: int = Depends(get_current_user),
+):
+    configured = is_order_confirmation_notification_configured()
+    return schemas.ResponseModel(data={
+        "configured": configured,
+        "templateId": settings.WECHAT_CONFIRM_TEMPLATE_ID if configured else "",
+    })
+
+
+@router.post("/confirmation-notifications/subscriptions", response_model=schemas.ResponseModel)
+def create_order_confirmation_subscription(
+    req: schemas.OrderConfirmationSubscriptionCreate,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user),
+):
+    if not is_order_confirmation_notification_configured():
+        raise HTTPException(status_code=400, detail="订单确认通知模板未配置")
+    if not req.accepted:
+        raise HTTPException(status_code=400, detail="用户未授权订单确认通知")
+
+    order = (
+        db.query(models.Order)
+        .filter(models.Order.order_no == req.orderNo, models.Order.user_id == user_id)
+        .first()
+    )
+    if not order:
+        raise HTTPException(status_code=404, detail="订单不存在")
+
+    if order.merchant_confirmed_at:
+        return schemas.ResponseModel(data={
+            "status": "confirmed",
+            "orderNo": order.order_no,
+        })
+
+    subscription = (
+        db.query(models.OrderConfirmationSubscription)
+        .filter(
+            models.OrderConfirmationSubscription.order_id == order.id,
+            models.OrderConfirmationSubscription.user_id == user_id,
+            models.OrderConfirmationSubscription.status.in_(["available", "reserved"]),
+        )
+        .first()
+    )
+    if not subscription:
+        subscription = models.OrderConfirmationSubscription(
+            user_id=user_id,
+            order_id=order.id,
+            status="available",
+        )
+        db.add(subscription)
+        db.commit()
+        db.refresh(subscription)
+
+    return schemas.ResponseModel(data={
+        "subscriptionId": subscription.id,
+        "status": subscription.status,
+        "orderNo": order.order_no,
+    })

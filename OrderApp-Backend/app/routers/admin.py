@@ -1,6 +1,7 @@
 from pathlib import Path
+from datetime import datetime
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -8,6 +9,15 @@ from .. import models, schemas
 from ..config import settings
 from ..dependencies import get_admin_user, get_authenticated_user, get_db
 from ..image_uploads import save_uploaded_image
+from ..ingredients import (
+    build_fridge_product_recommendations,
+    serialize_fridge_item,
+    serialize_product_ingredient,
+)
+from ..notifications import (
+    deliver_order_confirmation_subscription,
+    reserve_order_confirmation_subscription,
+)
 from ..routers.order import build_order_schema
 from ..wechat import is_order_notification_configured
 
@@ -18,8 +28,8 @@ UPLOAD_DIR = MENU_IMAGE_DIR / "uploads"
 DEFAULT_MENU_IMAGE = "/images/menu/dog-placeholder.png"
 
 
-def build_admin_order_schema(order: models.Order, user: models.User):
-    order_data = build_order_schema(order).model_dump()
+def build_admin_order_schema(order: models.Order, user: models.User, db: Session | None = None):
+    order_data = build_order_schema(order, db).model_dump()
     return schemas.AdminOrderSchema(
         **order_data,
         userId=user.id,
@@ -99,6 +109,104 @@ def upload_menu_image(
     })
 
 
+@router.get("/fridge/items", response_model=schemas.ResponseModel)
+def get_fridge_items(
+    db: Session = Depends(get_db),
+    _current_user: models.User = Depends(get_authenticated_user),
+):
+    items = db.query(models.FridgeItem).order_by(
+        models.FridgeItem.name,
+        models.FridgeItem.id,
+    ).all()
+    return schemas.ResponseModel(data=[serialize_fridge_item(item) for item in items])
+
+
+@router.get("/fridge/recommended-products", response_model=schemas.ResponseModel)
+def get_fridge_recommended_products(
+    ingredientName: str | None = None,
+    db: Session = Depends(get_db),
+    _current_user: models.User = Depends(get_authenticated_user),
+):
+    return schemas.ResponseModel(
+        data=build_fridge_product_recommendations(db, serialize_product, ingredientName)
+    )
+
+
+@router.post("/fridge/items", response_model=schemas.ResponseModel)
+def create_fridge_item(
+    req: schemas.FridgeItemCreate,
+    db: Session = Depends(get_db),
+    _current_user: models.User = Depends(get_authenticated_user),
+):
+    item = (
+        db.query(models.FridgeItem)
+        .filter(models.FridgeItem.name == req.name, models.FridgeItem.unit == req.unit)
+        .first()
+    )
+    if item:
+        item.quantity = req.quantity
+        item.remark = (req.remark or "").strip()
+    else:
+        item = models.FridgeItem(
+            name=req.name,
+            unit=req.unit,
+            quantity=req.quantity,
+            remark=(req.remark or "").strip(),
+        )
+        db.add(item)
+
+    db.commit()
+    db.refresh(item)
+    return schemas.ResponseModel(data=serialize_fridge_item(item))
+
+
+@router.put("/fridge/items/{item_id}", response_model=schemas.ResponseModel)
+def update_fridge_item(
+    item_id: int,
+    req: schemas.FridgeItemUpdate,
+    db: Session = Depends(get_db),
+    _current_user: models.User = Depends(get_authenticated_user),
+):
+    item = db.query(models.FridgeItem).filter(models.FridgeItem.id == item_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="食材不存在")
+
+    duplicated = (
+        db.query(models.FridgeItem)
+        .filter(
+            models.FridgeItem.id != item_id,
+            models.FridgeItem.name == req.name,
+            models.FridgeItem.unit == req.unit,
+        )
+        .first()
+    )
+    if duplicated:
+        raise HTTPException(status_code=400, detail="同名同单位食材已存在")
+
+    item.name = req.name
+    item.unit = req.unit
+    item.quantity = req.quantity
+    item.remark = (req.remark or "").strip()
+    db.commit()
+    db.refresh(item)
+    return schemas.ResponseModel(data=serialize_fridge_item(item))
+
+
+@router.delete("/fridge/items/{item_id}", response_model=schemas.ResponseModel)
+def delete_fridge_item(
+    item_id: int,
+    db: Session = Depends(get_db),
+    _current_user: models.User = Depends(get_authenticated_user),
+):
+    item = db.query(models.FridgeItem).filter(models.FridgeItem.id == item_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="食材不存在")
+
+    db.delete(item)
+    db.commit()
+    return schemas.ResponseModel(data={"deleted": True})
+
+
 @router.post("/menu/categories", response_model=schemas.ResponseModel)
 def create_or_update_category(
     req: schemas.AdminCategoryCreate,
@@ -164,6 +272,63 @@ def create_product(
     return schemas.ResponseModel(data=serialize_product(product))
 
 
+@router.get("/menu/products/{product_id}/ingredients", response_model=schemas.ResponseModel)
+def get_product_ingredients(
+    product_id: int,
+    db: Session = Depends(get_db),
+    _current_user: models.User = Depends(get_authenticated_user),
+):
+    product = db.query(models.Product).filter(models.Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="菜品不存在")
+
+    ingredients = db.query(models.ProductIngredient).filter(
+        models.ProductIngredient.product_id == product_id
+    ).order_by(models.ProductIngredient.id).all()
+    return schemas.ResponseModel(
+        data=[serialize_product_ingredient(ingredient) for ingredient in ingredients]
+    )
+
+
+@router.put("/menu/products/{product_id}/ingredients", response_model=schemas.ResponseModel)
+def update_product_ingredients(
+    product_id: int,
+    req: schemas.ProductIngredientsUpdate,
+    db: Session = Depends(get_db),
+    _current_user: models.User = Depends(get_authenticated_user),
+):
+    product = db.query(models.Product).filter(models.Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="菜品不存在")
+
+    merged = {}
+    for ingredient in req.ingredients:
+        key = (ingredient.name, ingredient.unit)
+        merged[key] = merged.get(key, 0) + ingredient.quantity
+
+    db.query(models.ProductIngredient).filter(
+        models.ProductIngredient.product_id == product_id
+    ).delete(synchronize_session=False)
+    db.flush()
+
+    for (name, unit), quantity in merged.items():
+        db.add(models.ProductIngredient(
+            product_id=product_id,
+            name=name,
+            unit=unit,
+            quantity=quantity,
+        ))
+
+    db.commit()
+    db.refresh(product)
+    ingredients = db.query(models.ProductIngredient).filter(
+        models.ProductIngredient.product_id == product_id
+    ).order_by(models.ProductIngredient.id).all()
+    return schemas.ResponseModel(
+        data=[serialize_product_ingredient(ingredient) for ingredient in ingredients]
+    )
+
+
 @router.get("/orders", response_model=schemas.ResponseModel)
 def get_all_orders(
     status: str | None = None,
@@ -187,7 +352,7 @@ def get_all_orders(
         .all()
     )
     return schemas.ResponseModel(
-        data=[build_admin_order_schema(order, user) for order, user in rows]
+        data=[build_admin_order_schema(order, user, db) for order, user in rows]
     )
 
 
@@ -207,7 +372,37 @@ def get_admin_order_detail(
         raise HTTPException(status_code=404, detail="订单不存在")
 
     order, user = row
-    return schemas.ResponseModel(data=build_admin_order_schema(order, user))
+    return schemas.ResponseModel(data=build_admin_order_schema(order, user, db))
+
+
+@router.post("/orders/{order_no}/confirm", response_model=schemas.ResponseModel)
+def confirm_order_requirement(
+    order_no: str,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    _current_user: models.User = Depends(get_admin_user),
+):
+    row = (
+        db.query(models.Order, models.User)
+        .join(models.User, models.User.id == models.Order.user_id)
+        .filter(models.Order.order_no == order_no)
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="订单不存在")
+
+    order, user = row
+    should_notify = not bool(order.merchant_confirmed_at)
+    if should_notify:
+        order.merchant_confirmed_at = datetime.now()
+        db.commit()
+        db.refresh(order)
+
+        subscription_id = reserve_order_confirmation_subscription(db, order.id)
+        if subscription_id:
+            background_tasks.add_task(deliver_order_confirmation_subscription, subscription_id)
+
+    return schemas.ResponseModel(data=build_admin_order_schema(order, user, db))
 
 
 @router.get("/notifications/config", response_model=schemas.ResponseModel)

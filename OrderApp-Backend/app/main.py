@@ -6,13 +6,14 @@ from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from .routers import user, store, menu, order, admin
 from .database import engine, Base
-from .migrations import ensure_user_nickname_column
+from .migrations import ensure_order_confirmation_column, ensure_user_nickname_column
 
 # 生命周期事件：在应用启动时自动创建数据库表结构（如果表不存在）
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     ensure_user_nickname_column(engine)
+    ensure_order_confirmation_column(engine)
     yield
 
 app = FastAPI(title="OrderApp API", version="1.0.0", lifespan=lifespan)

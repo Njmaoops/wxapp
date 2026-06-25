@@ -212,8 +212,33 @@ module.exports = {
   getOrderList: (params = {}) => authedRequest('/order/list', 'GET', params),
   getOrderDetail: (orderNo) => authedRequest('/order/detail', 'GET', { orderNo }),
   submitOrder: (orderData) => authedRequest('/order/submit', 'POST', orderData),
+  getOrderConfirmationNotificationConfig: () => authedRequest('/order/confirmation-notifications/config'),
+  createOrderConfirmationSubscription: (orderNo) => authedRequest(
+    '/order/confirmation-notifications/subscriptions',
+    'POST',
+    { orderNo, accepted: true }
+  ),
   getAdminOrderList: (params = {}) => authedRequest('/admin/orders', 'GET', params),
   getAdminOrderDetail: (orderNo) => authedRequest('/admin/orders/detail', 'GET', { orderNo }),
+  confirmAdminOrder: (orderNo) => authedRequest(
+    `/admin/orders/${encodeURIComponent(orderNo)}/confirm`,
+    'POST'
+  ),
+  getFridgeItems: () => authedRequest('/admin/fridge/items'),
+  getFridgeRecommendedProducts: (ingredientName) => authedRequest(
+    '/admin/fridge/recommended-products',
+    'GET',
+    ingredientName ? { ingredientName } : {}
+  ),
+  createFridgeItem: (itemData) => authedRequest('/admin/fridge/items', 'POST', itemData),
+  updateFridgeItem: (itemId, itemData) => authedRequest(`/admin/fridge/items/${itemId}`, 'PUT', itemData),
+  deleteFridgeItem: (itemId) => authedRequest(`/admin/fridge/items/${itemId}`, 'DELETE'),
+  getProductIngredients: (productId) => authedRequest(`/admin/menu/products/${productId}/ingredients`),
+  updateProductIngredients: (productId, ingredients) => authedRequest(
+    `/admin/menu/products/${productId}/ingredients`,
+    'PUT',
+    { ingredients }
+  ),
   getNotificationConfig: () => authedRequest('/admin/notifications/config'),
   createNotificationSubscription: () => authedRequest(
     '/admin/notifications/subscriptions',

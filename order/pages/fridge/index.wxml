@@ -1,0 +1,133 @@
+<view class="page">
+  <view class="page-header">
+    <view>
+      <text class="page-title">冰箱看板</text>
+      <text class="page-subtitle">食材按个、份记录</text>
+    </view>
+    <view class="add-btn" bindtap="onOpenAdd">＋</view>
+  </view>
+
+  <view class="stats-row">
+    <view class="stat-card">
+      <text class="stat-value">{{items.length}}</text>
+      <text class="stat-label">食材</text>
+    </view>
+    <view class="stat-card stat-action" bindtap="onOpenOrders">
+      <text class="stat-value">待买</text>
+      <text class="stat-label">订单详情查看</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="page-status">
+    <text class="status-text">正在加载食材...</text>
+  </view>
+
+  <view wx:elif="{{errorMessage}}" class="page-status">
+    <text class="status-text">{{errorMessage}}</text>
+    <view class="retry-btn" bindtap="loadItems">重新加载</view>
+  </view>
+
+  <view wx:elif="{{items.length}}" class="item-list">
+    <view class="item-card" wx:for="{{items}}" wx:key="id">
+      <view class="item-main" bindtap="onRecommendItem" data-id="{{item.id}}">
+        <view class="item-title-row">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-quantity">{{item.quantityText}}</text>
+        </view>
+        <text wx:if="{{item.remark}}" class="item-remark">{{item.remark}}</text>
+        <text wx:if="{{item.updatedAtText}}" class="item-time">更新 {{item.updatedAtText}}</text>
+      </view>
+      <view class="card-action edit-btn" bindtap="onEditItem" data-id="{{item.id}}">编辑</view>
+      <view class="card-action delete-btn" bindtap="onDeleteItem" data-id="{{item.id}}">删除</view>
+    </view>
+  </view>
+
+  <view wx:else class="empty-card">
+    <text class="empty-title">还没有食材，先添加一个</text>
+    <view class="empty-action" bindtap="onOpenAdd">添加食材</view>
+  </view>
+
+  <view wx:if="{{showEditor}}" class="editor-mask" bindtap="onCloseEditor">
+    <view class="editor-panel" catchtap="noop">
+      <view class="editor-header">
+        <text class="editor-title">{{editorTitle}}</text>
+        <view class="editor-close" bindtap="onCloseEditor">×</view>
+      </view>
+
+      <view class="form-field">
+        <text class="field-label">食材名</text>
+        <input
+          class="field-input"
+          placeholder="例如 青椒"
+          value="{{form.name}}"
+          bindinput="onNameInput"
+        />
+      </view>
+
+      <view class="form-row">
+        <view class="form-field form-field-half">
+          <text class="field-label">数量</text>
+          <input
+            class="field-input"
+            type="number"
+            placeholder="0"
+            value="{{form.quantity}}"
+            bindinput="onQuantityInput"
+          />
+        </view>
+
+        <view class="form-field form-field-half">
+          <text class="field-label">单位</text>
+          <picker mode="selector" range="{{unitOptions}}" value="{{form.unitIndex}}" bindchange="onUnitChange">
+            <view class="field-picker">{{unitOptions[form.unitIndex]}}</view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="form-field">
+        <text class="field-label">备注</text>
+        <input
+          class="field-input"
+          placeholder="可选"
+          value="{{form.remark}}"
+          bindinput="onRemarkInput"
+        />
+      </view>
+
+      <view class="editor-actions">
+        <view class="cancel-btn" bindtap="onCloseEditor">取消</view>
+        <view class="save-btn {{saving ? 'save-btn-disabled' : ''}}" bindtap="onSubmitForm">
+          {{saving ? '保存中' : '保存'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showRecommendations}}" class="editor-mask" bindtap="onCloseRecommendations">
+    <view class="recommend-panel" catchtap="noop">
+      <view class="editor-header">
+        <text class="editor-title">{{recommendationTitle}}</text>
+        <view class="editor-close" bindtap="onCloseRecommendations">×</view>
+      </view>
+
+      <view wx:if="{{recommending}}" class="recommend-status">正在查找可做的菜...</view>
+
+      <view wx:elif="{{recommendedProducts.length}}" class="recommend-list">
+        <view class="recommend-card" wx:for="{{recommendedProducts}}" wx:key="index">
+          <image class="recommend-image" src="{{item.product.image}}" mode="aspectFill" />
+          <view class="recommend-info">
+            <view class="recommend-title-row">
+              <text class="recommend-name">{{item.product.name}}</text>
+              <text class="recommend-tag {{item.canCook ? 'recommend-tag-ready' : ''}}">{{item.statusText}}</text>
+            </view>
+            <text wx:if="{{item.shortageText}}" class="recommend-shortage">还缺 {{item.shortageText}}</text>
+            <text wx:else class="recommend-shortage">当前食材够做</text>
+          </view>
+          <view class="recommend-add" data-index="{{index}}" bindtap="onAddRecommendedProduct">加入</view>
+        </view>
+      </view>
+
+      <view wx:else class="recommend-status">暂无匹配菜品，先给菜品保存食材清单</view>
+    </view>
+  </view>
+</view>

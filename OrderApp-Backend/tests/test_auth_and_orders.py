@@ -36,11 +36,17 @@ class AuthAndOrderFlowTest(unittest.TestCase):
         self.original_exchange = user_router.exchange_code_for_session
         self.original_notification_session = notifications.SessionLocal
         self.original_notification_sender = notifications.send_order_notification
+        self.original_confirmation_sender = notifications.send_order_confirmation_notification
+        self.original_order_confirmation_config = order_router.is_order_confirmation_notification_configured
+        self.original_notification_confirmation_config = notifications.is_order_confirmation_notification_configured
 
     def tearDown(self):
         user_router.exchange_code_for_session = self.original_exchange
         notifications.SessionLocal = self.original_notification_session
         notifications.send_order_notification = self.original_notification_sender
+        notifications.send_order_confirmation_notification = self.original_confirmation_sender
+        order_router.is_order_confirmation_notification_configured = self.original_order_confirmation_config
+        notifications.is_order_confirmation_notification_configured = self.original_notification_confirmation_config
         self.db.close()
         self.engine.dispose()
 
@@ -167,6 +173,214 @@ class AuthAndOrderFlowTest(unittest.TestCase):
             self.assertEqual(oversized.exception.status_code, 400)
             self.assertIn("图片不能超过", oversized.exception.detail)
             self.assertEqual(list(upload_path.iterdir()), [])
+
+    def test_fridge_items_and_product_ingredients_can_be_managed(self):
+        login = self.login("fridge-user-openid")
+        user = self.db.get(models.User, login.data.userInfo.userId)
+        self.seed_product()
+
+        created = admin_router.create_fridge_item(
+            schemas.FridgeItemCreate(
+                name="  青椒  ",
+                unit="个",
+                quantity=3,
+                remark="冷藏",
+            ),
+            self.db,
+            user,
+        )
+        self.assertEqual(created.data["name"], "青椒")
+        self.assertEqual(created.data["quantity"], 3)
+
+        listed = admin_router.get_fridge_items(self.db, user)
+        self.assertEqual(len(listed.data), 1)
+        self.assertEqual(listed.data[0]["unit"], "个")
+
+        updated = admin_router.update_fridge_item(
+            created.data["id"],
+            schemas.FridgeItemUpdate(
+                name="青椒",
+                unit="个",
+                quantity=5,
+                remark="刚买",
+            ),
+            self.db,
+            user,
+        )
+        self.assertEqual(updated.data["quantity"], 5)
+        self.assertEqual(updated.data["remark"], "刚买")
+
+        saved_ingredients = admin_router.update_product_ingredients(
+            1,
+            schemas.ProductIngredientsUpdate(
+                ingredients=[
+                    schemas.ProductIngredientBase(name="青椒", unit="个", quantity=2),
+                    schemas.ProductIngredientBase(name="猪肉丝", unit="份", quantity=1),
+                ]
+            ),
+            self.db,
+            user,
+        )
+        self.assertEqual(len(saved_ingredients.data), 2)
+
+        product_ingredients = admin_router.get_product_ingredients(1, self.db, user)
+        self.assertEqual(
+            {(item["name"], item["unit"], item["quantity"]) for item in product_ingredients.data},
+            {("青椒", "个", 2), ("猪肉丝", "份", 1)},
+        )
+
+        deleted = admin_router.delete_fridge_item(created.data["id"], self.db, user)
+        self.assertTrue(deleted.data["deleted"])
+        self.assertEqual(admin_router.get_fridge_items(self.db, user).data, [])
+
+    def test_fridge_recommendations_find_dishes_from_clicked_ingredient(self):
+        login = self.login("recommend-user-openid")
+        user = self.db.get(models.User, login.data.userInfo.userId)
+        self.seed_product()
+        product = self.db.get(models.Product, 1)
+        product.name = "青椒肉丝"
+        product_two = models.Product(id=2, category_id="test", name="青椒土豆丝")
+        self.db.add(product_two)
+        self.db.flush()
+        self.db.add(models.ProductSpec(product_id=2, name="常规", price=10))
+        self.db.add_all([
+            models.ProductIngredient(product_id=1, name="青椒", unit="个", quantity=2),
+            models.ProductIngredient(product_id=1, name="猪肉丝", unit="份", quantity=1),
+            models.ProductIngredient(product_id=2, name="青椒", unit="个", quantity=1),
+            models.ProductIngredient(product_id=2, name="土豆", unit="个", quantity=2),
+            models.FridgeItem(name="青椒", unit="个", quantity=2),
+            models.FridgeItem(name="猪肉丝", unit="份", quantity=1),
+        ])
+        self.db.commit()
+
+        result = admin_router.get_fridge_recommended_products("青椒", self.db, user)
+
+        self.assertEqual(
+            [item["product"]["name"] for item in result.data["canCook"]],
+            ["青椒肉丝"],
+        )
+        self.assertEqual(
+            [item["product"]["name"] for item in result.data["almostCook"]],
+            ["青椒土豆丝"],
+        )
+        self.assertEqual(
+            result.data["almostCook"][0]["shortages"][0]["name"],
+            "土豆",
+        )
+
+    def test_order_detail_includes_ingredient_shortages_without_consuming_fridge(self):
+        admin_login = self.login("admin-openid")
+        customer_login = self.login("shortage-customer-openid")
+        admin_user = self.db.get(models.User, admin_login.data.userInfo.userId)
+        customer_user = self.db.get(models.User, customer_login.data.userInfo.userId)
+        self.seed_product()
+
+        self.db.add_all([
+            models.ProductIngredient(product_id=1, name="青椒", unit="个", quantity=2),
+            models.ProductIngredient(product_id=1, name="猪肉丝", unit="份", quantity=1),
+            models.FridgeItem(name="青椒", unit="个", quantity=1),
+        ])
+        self.db.commit()
+
+        result = order_router.submit_order(
+            schemas.OrderSubmitRequest(
+                totalAmount=25,
+                items=[
+                    schemas.OrderItemSubmit(
+                        productId=1,
+                        productName="测试菜",
+                        specName="常规",
+                        properties=[],
+                        price=12.5,
+                        quantity=2,
+                    )
+                ],
+            ),
+            BackgroundTasks(),
+            self.db,
+            customer_user.id,
+        )
+
+        detail = admin_router.get_admin_order_detail(
+            result.data.orderNo, self.db, admin_user
+        )
+        shortages = {
+            (item.name, item.unit): item
+            for item in detail.data.ingredientShortages
+        }
+        self.assertEqual(shortages[("青椒", "个")].requiredQuantity, 4)
+        self.assertEqual(shortages[("青椒", "个")].availableQuantity, 1)
+        self.assertEqual(shortages[("青椒", "个")].shortageQuantity, 3)
+        self.assertEqual(shortages[("猪肉丝", "份")].shortageQuantity, 2)
+
+        self.db.expire_all()
+        fridge_item = self.db.query(models.FridgeItem).filter(
+            models.FridgeItem.name == "青椒",
+            models.FridgeItem.unit == "个",
+        ).first()
+        self.assertEqual(fridge_item.quantity, 1)
+
+    def test_admin_can_confirm_order_and_reserve_user_confirmation_notice(self):
+        admin_login = self.login("admin-openid")
+        customer_login = self.login("confirm-customer-openid")
+        admin_user = self.db.get(models.User, admin_login.data.userInfo.userId)
+        customer_user = self.db.get(models.User, customer_login.data.userInfo.userId)
+        self.seed_product()
+
+        result = order_router.submit_order(
+            schemas.OrderSubmitRequest(
+                totalAmount=12.5,
+                items=[
+                    schemas.OrderItemSubmit(
+                        productId=1,
+                        productName="测试菜",
+                        specName="常规",
+                        properties=[],
+                        price=12.5,
+                        quantity=1,
+                    )
+                ],
+            ),
+            BackgroundTasks(),
+            self.db,
+            customer_user.id,
+        )
+
+        order_router.is_order_confirmation_notification_configured = lambda: True
+        notifications.is_order_confirmation_notification_configured = lambda: True
+        subscription_result = order_router.create_order_confirmation_subscription(
+            schemas.OrderConfirmationSubscriptionCreate(
+                orderNo=result.data.orderNo,
+                accepted=True,
+            ),
+            self.db,
+            customer_user.id,
+        )
+        self.assertEqual(subscription_result.data["status"], "available")
+
+        confirmed = admin_router.confirm_order_requirement(
+            result.data.orderNo,
+            BackgroundTasks(),
+            self.db,
+            admin_user,
+        )
+        self.assertTrue(confirmed.data.merchantConfirmed)
+        self.assertTrue(confirmed.data.merchantConfirmedAt)
+
+        subscription = self.db.get(
+            models.OrderConfirmationSubscription,
+            subscription_result.data["subscriptionId"],
+        )
+        self.assertEqual(subscription.status, "reserved")
+
+        notifications.SessionLocal = self.Session
+        notifications.send_order_confirmation_notification = lambda *_args: {"errcode": 0}
+        notifications.deliver_order_confirmation_subscription(subscription.id)
+        self.db.expire_all()
+        self.assertEqual(
+            self.db.get(models.OrderConfirmationSubscription, subscription.id).status,
+            "sent",
+        )
 
     def test_notification_delivery_marks_sent_and_failed_without_touching_order(self):
         admin = models.User(id=1, openid="admin-openid", nickname="微信用户 #1")

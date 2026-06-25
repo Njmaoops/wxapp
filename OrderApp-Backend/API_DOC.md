@@ -140,6 +140,41 @@
   - `image` (String, 选填): 已有图片路径
   - `file` (File, 选填): 新上传图片，大小不超过 2MB
 
+### 2.4 冰箱看板食材
+以下接口需要登录，单位仅支持 `个`、`份`。
+
+- `GET /admin/fridge/items`: 获取冰箱食材列表
+- `POST /admin/fridge/items`: 新增食材；同名同单位已存在时更新数量和备注
+- `PUT /admin/fridge/items/{itemId}`: 更新食材
+- `DELETE /admin/fridge/items/{itemId}`: 删除食材
+- `GET /admin/fridge/recommended-products?ingredientName=青椒`: 根据看板食材反向推荐菜品，返回 `canCook` 和 `almostCook`
+
+请求示例：
+```json
+{
+  "name": "青椒",
+  "unit": "个",
+  "quantity": 3,
+  "remark": "冷藏"
+}
+```
+
+### 2.5 菜品配方
+以下接口需要登录。配方保存后才会参与下单后的待购买食材计算。
+
+- `GET /admin/menu/products/{productId}/ingredients`: 获取菜品配方
+- `PUT /admin/menu/products/{productId}/ingredients`: 保存菜品配方
+
+配方保存请求示例：
+```json
+{
+  "ingredients": [
+    { "name": "青椒", "unit": "个", "quantity": 2 },
+    { "name": "猪肉丝", "unit": "份", "quantity": 1 }
+  ]
+}
+```
+
 ---
 
 ## 3. 订单与结算模块
@@ -200,6 +235,22 @@
   - `status` (String, 选填): 订单状态筛选，不传则查所有
   - `page` (Int): 页码，默认 1
   - `size` (Int): 每页数量，默认 10
+- **返回补充**: 订单详情会包含 `ingredientShortages`，用于展示待购买食材；下单不会自动扣减冰箱库存。
+
+### 3.3 订单确认提醒
+用户下单后可授权一次“订单确认通知”，管理员确认需求后会尝试发送；未授权或模板未配置时，不影响订单确认状态。
+
+- `GET /order/confirmation-notifications/config`: 获取用户确认提醒模板配置
+- `POST /order/confirmation-notifications/subscriptions`: 用户授权后绑定到订单
+- `POST /admin/orders/{orderNo}/confirm`: 管理员确认已看到需求
+
+授权绑定请求示例：
+```json
+{
+  "orderNo": "ORD202604250001",
+  "accepted": true
+}
+```
 
 ---
 

@@ -31,6 +31,18 @@ page {
   font-weight: 600;
 }
 
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.label-inline {
+  margin-bottom: 0;
+}
+
 .input,
 .picker-value {
   width: 100%;
@@ -80,6 +92,61 @@ page {
   border-radius: 14rpx;
   background: #f7f8fa;
   font-size: 28rpx;
+}
+
+.ingredient-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.ingredient-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104rpx 92rpx 56rpx;
+  gap: 12rpx;
+  align-items: center;
+}
+
+.ingredient-name,
+.ingredient-quantity,
+.ingredient-unit {
+  height: 68rpx;
+  box-sizing: border-box;
+  padding: 0 16rpx;
+  border-radius: 14rpx;
+  background: #f7f8fa;
+  color: #222;
+  font-size: 25rpx;
+}
+
+.ingredient-unit,
+.ingredient-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ingredient-delete {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: #fff1f2;
+  color: #dc2626;
+  font-size: 34rpx;
+  font-weight: 500;
+}
+
+.add-ingredient {
+  margin-top: 16rpx;
+  height: 68rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14rpx;
+  background: #f0f7ff;
+  color: #2d5aa6;
+  font-size: 25rpx;
+  font-weight: 600;
 }
 
 .image-picker {

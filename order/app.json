@@ -3,6 +3,7 @@
   "pages": [
     "pages/index/index",
     "pages/orders/list/index",
+    "pages/fridge/index",
     "pages/profile/index",
     "pages/orders/detail/index",
     "pages/admin/product-create/index",
@@ -22,19 +23,25 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "",
+        "text": "主页",
         "iconPath": "images/tabbar/home.png",
         "selectedIconPath": "images/tabbar/home-selected.png"
       },
       {
         "pagePath": "pages/orders/list/index",
-        "text": "",
+        "text": "订单",
         "iconPath": "images/tabbar/orders.png",
         "selectedIconPath": "images/tabbar/orders-selected.png"
       },
       {
+        "pagePath": "pages/fridge/index",
+        "text": "看板",
+        "iconPath": "images/tabbar/board.png",
+        "selectedIconPath": "images/tabbar/board-selected.png"
+      },
+      {
         "pagePath": "pages/profile/index",
-        "text": "",
+        "text": "个人信息",
         "iconPath": "images/tabbar/profile.png",
         "selectedIconPath": "images/tabbar/profile-selected.png"
       }

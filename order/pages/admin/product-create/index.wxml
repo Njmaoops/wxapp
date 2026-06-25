@@ -24,6 +24,46 @@
     </view>
 
     <view class="field">
+      <view class="field-head">
+        <text class="label label-inline">食材清单</text>
+      </view>
+
+      <view wx:if="{{ingredientDrafts.length}}" class="ingredient-list">
+        <view class="ingredient-row" wx:for="{{ingredientDrafts}}" wx:key="index">
+          <input
+            class="ingredient-name"
+            placeholder="食材名"
+            value="{{item.name}}"
+            data-index="{{index}}"
+            data-field="name"
+            bindinput="onIngredientInput"
+          />
+          <input
+            class="ingredient-quantity"
+            type="number"
+            placeholder="1"
+            value="{{item.quantity}}"
+            data-index="{{index}}"
+            data-field="quantity"
+            bindinput="onIngredientInput"
+          />
+          <picker
+            mode="selector"
+            range="{{unitOptions}}"
+            value="{{item.unit === '个' ? 1 : 0}}"
+            data-index="{{index}}"
+            bindchange="onIngredientUnitChange"
+          >
+            <view class="ingredient-unit">{{item.unit}}</view>
+          </picker>
+          <view class="ingredient-delete" data-index="{{index}}" bindtap="onDeleteIngredient">×</view>
+        </view>
+      </view>
+
+      <view class="add-ingredient" bindtap="onAddIngredient">＋ 添加食材</view>
+    </view>
+
+    <view class="field">
       <text class="label">所属分类</text>
       <picker
         mode="selector"

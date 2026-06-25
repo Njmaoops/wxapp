@@ -22,7 +22,12 @@ class Settings(BaseSettings):
     WECHAT_ORDER_NO_FIELD: str = ""
     WECHAT_ORDER_USER_FIELD: str = ""
     WECHAT_ORDER_AMOUNT_FIELD: str = ""
+    WECHAT_ORDER_INGREDIENT_FIELD: str = ""
     WECHAT_ORDER_TIME_FIELD: str = ""
+    WECHAT_CONFIRM_TEMPLATE_ID: str = ""
+    WECHAT_CONFIRM_ORDER_NO_FIELD: str = ""
+    WECHAT_CONFIRM_STATUS_FIELD: str = ""
+    WECHAT_CONFIRM_TIME_FIELD: str = ""
     WECHAT_MINIPROGRAM_STATE: str = "developer"
 
 settings = Settings()

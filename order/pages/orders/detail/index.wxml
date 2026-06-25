@@ -31,6 +31,10 @@
           <text class="info-label">支付金额</text>
           <text class="info-value">￥{{order.totalAmount}}</text>
         </view>
+        <view class="info-row">
+          <text class="info-label">需求确认</text>
+          <text class="info-value">{{order.merchantConfirmed ? order.merchantConfirmedAt : '等待确认'}}</text>
+        </view>
         <view class="info-row" wx:if="{{order.remark}}">
           <text class="info-label">备注</text>
           <text class="info-value">{{order.remark}}</text>

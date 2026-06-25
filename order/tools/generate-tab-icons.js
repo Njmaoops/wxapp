@@ -31,6 +31,15 @@ const icons = {
       <path d="M32 29h11M32 39h9" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
     </svg>
   `,
+  board: ({ stroke, accent }) => `
+    <svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="10" width="40" height="48" rx="6" fill="none" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M22 8h20a4 4 0 0 1 4 4v6H18v-6a4 4 0 0 1 4-4Z" fill="${accent}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M22 31h20M22 42h14" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="22" cy="52" r="3.2" fill="${accent}"/>
+      <path d="M31 52h11" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  `,
   profile: ({ stroke, accent }) => `
     <svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <circle cx="32" cy="21" r="12" fill="${accent}" stroke="${stroke}" stroke-width="5"/>

@@ -35,6 +35,10 @@
           <text class="info-label">备注</text>
           <text class="info-value">{{order.remark}}</text>
         </view>
+        <view class="info-row">
+          <text class="info-label">需求确认</text>
+          <text class="info-value">{{order.merchantConfirmed ? order.merchantConfirmedAt : '等待确认'}}</text>
+        </view>
       </view>
     </view>
 
@@ -53,7 +57,24 @@
       </view>
     </view>
 
+    <view wx:if="{{order.ingredientShortages.length}}" class="items-card">
+      <text class="card-title">待购买食材</text>
+      <view class="shortage-row" wx:for="{{order.ingredientShortages}}" wx:key="index">
+        <view class="item-main">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-meta">{{item.detailText}}</text>
+        </view>
+        <text class="shortage-pill">{{item.shortageText}}</text>
+      </view>
+    </view>
+
     <view class="detail-actions">
+      <view
+        class="primary-btn {{order.merchantConfirmed ? 'primary-btn-disabled' : ''}}"
+        bindtap="onConfirmOrder"
+      >
+        {{order.merchantConfirmed ? '已确认需求' : (confirming ? '确认中...' : '确认需求')}}
+      </view>
       <view class="secondary-btn" bindtap="onGoOrderList">返回全部订单</view>
     </view>
   </view>

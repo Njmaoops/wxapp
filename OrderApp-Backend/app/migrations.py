@@ -28,3 +28,17 @@ def ensure_user_nickname_column(engine):
                         "user_id": row["id"],
                     },
                 )
+
+
+def ensure_order_confirmation_column(engine):
+    """Keep existing order tables compatible with confirmation status."""
+    inspector = inspect(engine)
+    if "orders" not in inspector.get_table_names():
+        return
+
+    columns = {column["name"] for column in inspector.get_columns("orders")}
+    if "merchant_confirmed_at" in columns:
+        return
+
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE orders ADD COLUMN merchant_confirmed_at DATETIME"))

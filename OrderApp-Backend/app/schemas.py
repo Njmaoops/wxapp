@@ -1,5 +1,5 @@
-from pydantic import BaseModel, ConfigDict, Field
-from typing import List, Optional, Any
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import List, Optional, Any, Literal
 
 # ============ Response Wrapper ============
 class ResponseModel(BaseModel):
@@ -79,6 +79,68 @@ class AdminCategoryCreate(BaseModel):
     name: str
     sortOrder: Optional[int] = None
 
+
+# ============ Fridge & Ingredients ============
+IngredientUnit = Literal["个", "份"]
+
+
+class FridgeItemBase(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    unit: IngredientUnit
+    quantity: int = Field(ge=0)
+    remark: Optional[str] = Field(default="", max_length=200)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str):
+        value = value.strip()
+        if not value:
+            raise ValueError("食材名称不能为空")
+        return value
+
+
+class FridgeItemCreate(FridgeItemBase):
+    pass
+
+
+class FridgeItemUpdate(FridgeItemBase):
+    pass
+
+
+class FridgeItemSchema(FridgeItemBase):
+    id: int
+    updatedAt: str = ""
+
+
+class ProductIngredientBase(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    unit: IngredientUnit
+    quantity: int = Field(ge=1)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str):
+        value = value.strip()
+        if not value:
+            raise ValueError("食材名称不能为空")
+        return value
+
+
+class ProductIngredientSchema(ProductIngredientBase):
+    id: Optional[int] = None
+
+
+class ProductIngredientsUpdate(BaseModel):
+    ingredients: List[ProductIngredientBase] = []
+
+
+class IngredientShortageSchema(BaseModel):
+    name: str
+    unit: IngredientUnit
+    requiredQuantity: int
+    availableQuantity: int
+    shortageQuantity: int
+
 # ============ Order ============
 class OrderItemSubmit(BaseModel):
     productId: int
@@ -122,6 +184,9 @@ class OrderListSchema(BaseModel):
     createdAt: str
     remark: str
     items: List[OrderItemSchema]
+    ingredientShortages: List[IngredientShortageSchema] = []
+    merchantConfirmed: bool = False
+    merchantConfirmedAt: str = ""
 
 class OrderDetailSchema(OrderListSchema):
     pass
@@ -133,4 +198,9 @@ class AdminOrderSchema(OrderDetailSchema):
 
 
 class NotificationSubscriptionCreate(BaseModel):
+    accepted: bool
+
+
+class OrderConfirmationSubscriptionCreate(BaseModel):
+    orderNo: str
     accepted: bool

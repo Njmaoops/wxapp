@@ -46,6 +46,28 @@ function goToOrderDetail(orderNo) {
   });
 }
 
+async function requestOrderConfirmationNotice(orderNo) {
+  if (!orderNo || typeof wx.requestSubscribeMessage !== 'function') return;
+
+  try {
+    const config = await api.getOrderConfirmationNotificationConfig();
+    if (!config || !config.configured || !config.templateId) return;
+
+    const result = await new Promise((resolve, reject) => {
+      wx.requestSubscribeMessage({
+        tmplIds: [config.templateId],
+        success: resolve,
+        fail: reject
+      });
+    });
+    if (result[config.templateId] !== 'accept') return;
+
+    await api.createOrderConfirmationSubscription(orderNo);
+  } catch (err) {
+    console.warn('Order confirmation notice unavailable', err);
+  }
+}
+
 Page({
   data: {
     categories: CATEGORIES,
@@ -411,11 +433,13 @@ Page({
 
     try {
       const orderResult = await api.submitOrder(orderPayload);
+      const orderNo = orderResult.orderNo || orderResult.orderId;
       Cart.clear();
       this.closeOverlays();
       wx.hideLoading();
       this.setData({ isSubmittingOrder: false });
-      goToOrderDetail(orderResult.orderNo || orderResult.orderId);
+      await requestOrderConfirmationNotice(orderNo);
+      goToOrderDetail(orderNo);
       return;
     } catch (err) {
       wx.showToast({
