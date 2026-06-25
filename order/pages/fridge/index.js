@@ -1,7 +1,44 @@
 const api = require('../../js/api.js');
 const Cart = require('../../js/cart.js');
 
-const UNIT_OPTIONS = ['个', '份'];
+const INGREDIENT_OPTIONS = [
+  { name: '青椒', unit: '个' },
+  { name: '辣椒', unit: '个' },
+  { name: '土豆', unit: '个' },
+  { name: '番茄', unit: '个' },
+  { name: '洋葱', unit: '个' },
+  { name: '黄瓜', unit: '个' },
+  { name: '茄子', unit: '个' },
+  { name: '胡萝卜', unit: '个' },
+  { name: '鸡蛋', unit: '个' },
+  { name: '莲藕', unit: '份' },
+  { name: '冬瓜', unit: '份' },
+  { name: '花菜', unit: '份' },
+  { name: '西兰花', unit: '份' },
+  { name: '空心菜', unit: '份' },
+  { name: '生菜', unit: '份' },
+  { name: '油麦菜', unit: '份' },
+  { name: '菠菜', unit: '份' },
+  { name: '豆芽', unit: '份' },
+  { name: '韭菜', unit: '份' },
+  { name: '香菜', unit: '份' },
+  { name: '葱姜蒜', unit: '份' },
+  { name: '豆腐', unit: '份' },
+  { name: '腐竹', unit: '份' },
+  { name: '粉丝', unit: '份' },
+  { name: '粉条', unit: '份' },
+  { name: '木耳', unit: '份' },
+  { name: '花生', unit: '份' },
+  { name: '猪肉', unit: '份' },
+  { name: '猪肉丝', unit: '份' },
+  { name: '排骨', unit: '份' },
+  { name: '鸡肉', unit: '份' },
+  { name: '牛肉', unit: '份' },
+  { name: '羊肉', unit: '份' },
+  { name: '虾', unit: '份' },
+  { name: '蟹', unit: '份' },
+  { name: '鱿鱼', unit: '份' }
+];
 
 function getErrorMessage(err) {
   if (!err) return '操作失败，请稍后重试';
@@ -17,11 +54,52 @@ function buildDisplayItem(item) {
 }
 
 function createEmptyForm() {
+  const ingredient = INGREDIENT_OPTIONS[0];
   return {
-    name: '',
+    name: ingredient.name,
     quantity: '',
-    unitIndex: 0,
+    unit: ingredient.unit,
+    ingredientIndex: 0,
     remark: ''
+  };
+}
+
+function buildIngredientOptions(currentName, currentUnit) {
+  const name = (currentName || '').trim();
+  if (!name || INGREDIENT_OPTIONS.some(item => item.name === name)) {
+    return INGREDIENT_OPTIONS;
+  }
+
+  return INGREDIENT_OPTIONS.concat({
+    name,
+    unit: currentUnit === '个' ? '个' : '份'
+  });
+}
+
+function filterIngredientOptions(options, keyword) {
+  const normalizedKeyword = (keyword || '').trim().toLowerCase();
+  if (!normalizedKeyword) return options;
+
+  return options.filter(item => item.name.toLowerCase().includes(normalizedKeyword));
+}
+
+function buildFormFromIngredient(name, unit, quantity = '', remark = '') {
+  const ingredientOptions = buildIngredientOptions(name, unit);
+  const ingredientIndex = Math.max(
+    ingredientOptions.findIndex(item => item.name === name),
+    0
+  );
+  const ingredient = ingredientOptions[ingredientIndex] || ingredientOptions[0];
+
+  return {
+    ingredientOptions,
+    form: {
+      name: ingredient.name,
+      unit: ingredient.unit,
+      ingredientIndex,
+      quantity,
+      remark
+    }
   };
 }
 
@@ -56,8 +134,10 @@ Page({
     showRecommendations: false,
     recommendationTitle: '',
     recommendedProducts: [],
+    ingredientOptions: INGREDIENT_OPTIONS,
+    filteredIngredientOptions: INGREDIENT_OPTIONS,
+    ingredientKeyword: '',
     form: createEmptyForm(),
-    unitOptions: UNIT_OPTIONS
   },
 
   onLoad() {
@@ -87,11 +167,15 @@ Page({
   },
 
   onOpenAdd() {
+    const nextForm = buildFormFromIngredient(INGREDIENT_OPTIONS[0].name, INGREDIENT_OPTIONS[0].unit);
     this.setData({
       showEditor: true,
       editorTitle: '添加食材',
       editingId: null,
-      form: createEmptyForm()
+      ingredientOptions: nextForm.ingredientOptions,
+      filteredIngredientOptions: nextForm.ingredientOptions,
+      ingredientKeyword: '',
+      form: nextForm.form
     });
   },
 
@@ -100,16 +184,21 @@ Page({
     const item = this.data.items.find(current => current.id === id);
     if (!item) return;
 
+    const nextForm = buildFormFromIngredient(
+      item.name,
+      item.unit,
+      String(item.quantity),
+      item.remark || ''
+    );
+
     this.setData({
       showEditor: true,
       editorTitle: '编辑食材',
       editingId: item.id,
-      form: {
-        name: item.name,
-        quantity: String(item.quantity),
-        unitIndex: Math.max(UNIT_OPTIONS.indexOf(item.unit), 0),
-        remark: item.remark || ''
-      }
+      ingredientOptions: nextForm.ingredientOptions,
+      filteredIngredientOptions: nextForm.ingredientOptions,
+      ingredientKeyword: item.name,
+      form: nextForm.form
     });
   },
 
@@ -167,10 +256,6 @@ Page({
 
   noop() {},
 
-  onNameInput(e) {
-    this.setData({ 'form.name': e.detail.value });
-  },
-
   onQuantityInput(e) {
     this.setData({ 'form.quantity': e.detail.value });
   },
@@ -179,8 +264,29 @@ Page({
     this.setData({ 'form.remark': e.detail.value });
   },
 
-  onUnitChange(e) {
-    this.setData({ 'form.unitIndex': Number(e.detail.value) || 0 });
+  onIngredientSearchInput(e) {
+    const ingredientKeyword = e.detail.value || '';
+    this.setData({
+      ingredientKeyword,
+      filteredIngredientOptions: filterIngredientOptions(this.data.ingredientOptions, ingredientKeyword)
+    });
+  },
+
+  onIngredientSelect(e) {
+    const index = Number(e.currentTarget.dataset.index) || 0;
+    const ingredient = this.data.filteredIngredientOptions[index];
+    if (!ingredient) return;
+
+    this.setData({
+      ingredientKeyword: ingredient.name,
+      filteredIngredientOptions: filterIngredientOptions(this.data.ingredientOptions, ingredient.name),
+      'form.ingredientIndex': Math.max(
+        this.data.ingredientOptions.findIndex(item => item.name === ingredient.name),
+        0
+      ),
+      'form.name': ingredient.name,
+      'form.unit': ingredient.unit
+    });
   },
 
   onOpenOrders() {
@@ -195,7 +301,7 @@ Page({
     const form = this.data.form;
     const name = (form.name || '').trim();
     const quantity = Number(form.quantity);
-    const unit = UNIT_OPTIONS[form.unitIndex] || UNIT_OPTIONS[0];
+    const unit = form.unit === '个' ? '个' : '份';
     const remark = (form.remark || '').trim();
 
     if (!name) {

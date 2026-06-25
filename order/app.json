@@ -23,25 +23,25 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "主页",
+        "text": "",
         "iconPath": "images/tabbar/home.png",
         "selectedIconPath": "images/tabbar/home-selected.png"
       },
       {
         "pagePath": "pages/orders/list/index",
-        "text": "订单",
+        "text": "",
         "iconPath": "images/tabbar/orders.png",
         "selectedIconPath": "images/tabbar/orders-selected.png"
       },
       {
         "pagePath": "pages/fridge/index",
-        "text": "看板",
+        "text": "",
         "iconPath": "images/tabbar/board.png",
         "selectedIconPath": "images/tabbar/board-selected.png"
       },
       {
         "pagePath": "pages/profile/index",
-        "text": "个人信息",
+        "text": "",
         "iconPath": "images/tabbar/profile.png",
         "selectedIconPath": "images/tabbar/profile-selected.png"
       }

@@ -1,21 +1,15 @@
 <view class="page">
-  <view class="page-header">
+  <view class="top-bar">
     <view>
       <text class="page-title">冰箱看板</text>
-      <text class="page-subtitle">食材按个、份记录</text>
+      <text class="page-subtitle">{{items.length}} 种食材</text>
     </view>
     <view class="add-btn" bindtap="onOpenAdd">＋</view>
   </view>
 
-  <view class="stats-row">
-    <view class="stat-card">
-      <text class="stat-value">{{items.length}}</text>
-      <text class="stat-label">食材</text>
-    </view>
-    <view class="stat-card stat-action" bindtap="onOpenOrders">
-      <text class="stat-value">待买</text>
-      <text class="stat-label">订单详情查看</text>
-    </view>
+  <view class="quick-strip" bindtap="onOpenOrders">
+    <text class="quick-title">待购买食材</text>
+    <text class="quick-meta">订单详情查看 ›</text>
   </view>
 
   <view wx:if="{{loading}}" class="page-status">
@@ -56,12 +50,28 @@
 
       <view class="form-field">
         <text class="field-label">食材名</text>
-        <input
-          class="field-input"
-          placeholder="例如 青椒"
-          value="{{form.name}}"
-          bindinput="onNameInput"
-        />
+        <view class="ingredient-search">
+          <text class="search-icon">⌕</text>
+          <input
+            class="ingredient-search-input"
+            placeholder="搜索食材名字"
+            value="{{ingredientKeyword}}"
+            bindinput="onIngredientSearchInput"
+          />
+        </view>
+        <view wx:if="{{filteredIngredientOptions.length}}" class="ingredient-options">
+          <view
+            class="ingredient-option {{form.name === item.name ? 'ingredient-option-active' : ''}}"
+            wx:for="{{filteredIngredientOptions}}"
+            wx:key="name"
+            data-index="{{index}}"
+            bindtap="onIngredientSelect"
+          >
+            <text class="ingredient-option-name">{{item.name}}</text>
+            <text class="ingredient-option-unit">{{item.unit}}</text>
+          </view>
+        </view>
+        <view wx:else class="ingredient-empty">没有找到这个食材</view>
       </view>
 
       <view class="form-row">
@@ -78,9 +88,7 @@
 
         <view class="form-field form-field-half">
           <text class="field-label">单位</text>
-          <picker mode="selector" range="{{unitOptions}}" value="{{form.unitIndex}}" bindchange="onUnitChange">
-            <view class="field-picker">{{unitOptions[form.unitIndex]}}</view>
-          </picker>
+          <view class="field-picker field-picker-locked">{{form.unit}}</view>
         </view>
       </view>
 
